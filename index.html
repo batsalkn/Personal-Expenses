@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Expense Tracker</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#FAF3E7" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Expenses" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; }
+
+  /* Theme 1: Terracotta & Sage (default) */
+  :root, html[data-theme="terracotta"] {
+    --bg: #FAF3E7; --card: #FFFDF8; --card-border: #E8DCC5;
+    --input-bg: #F3E9D7; --input-border: #D9C8A8;
+    --text-strong: #4A3B2A; --text-body: #5C4B3A; --text-secondary: #9C8768;
+    --text-faint: #B5A488; --text-footer: #AE9C7E; --divider: #EDE1CB;
+    --accent: #C17F56; --accent-rgb: 193,127,86;
+    --accent-2: #8B9A7A;
+    --positive: #8FA878; --positive-rgb: 143,168,120; --positive-border: #6B8F5A;
+    --negative: #C97A62; --negative-rgb: 201,122,98; --negative-border: #A85C46;
+    --gradient-start: #F5E6CE;
+    --btn-text: #FAF3E7;
+  }
+
+  /* Theme 2: Sage & Linen */
+  html[data-theme="sage"] {
+    --bg: #F4F1E8; --card: #FFFFFB; --card-border: #DCE0CB;
+    --input-bg: #EDEEE0; --input-border: #CBD2B8;
+    --text-strong: #3A4A35; --text-body: #46543F; --text-secondary: #7C8A6C;
+    --text-faint: #A8B39A; --text-footer: #98A488; --divider: #E3E7D6;
+    --accent: #7A9471; --accent-rgb: 122,148,113;
+    --accent-2: #B98F5E;
+    --positive: #96AD80; --positive-rgb: 150,173,128; --positive-border: #6B8F5A;
+    --negative: #C08560; --negative-rgb: 192,133,96; --negative-border: #A0653F;
+    --gradient-start: #E7EAD8;
+    --btn-text: #FFFFFB;
+  }
+
+  /* Theme 3: Blush & Sand */
+  html[data-theme="blush"] {
+    --bg: #FBF3EE; --card: #FFFFFC; --card-border: #EDDCD2;
+    --input-bg: #F6E9E1; --input-border: #E0C7B8;
+    --text-strong: #5A3E37; --text-body: #6B4C43; --text-secondary: #A6857C;
+    --text-faint: #C7AFA6; --text-footer: #B99C90; --divider: #F1E1D8;
+    --accent: #D98E82; --accent-rgb: 217,142,130;
+    --accent-2: #C9A46B;
+    --positive: #96AD8A; --positive-rgb: 150,173,138; --positive-border: #71906A;
+    --negative: #C97064; --negative-rgb: 201,112,100; --negative-border: #A34E42;
+    --gradient-start: #F6DED2;
+    --btn-text: #FFFFFC;
+  }
+
+  /* Theme 4: Midnight (the original dark navy & gold) */
+  html[data-theme="midnight"] {
+    --bg: #101B2D; --card: #16233A; --card-border: #24334E;
+    --input-bg: #0F1B2D; --input-border: #2C3E5E;
+    --text-strong: #F5F1E6; --text-body: #E9E4D8; --text-secondary: #8A97AD;
+    --text-faint: #6B7A93; --text-footer: #4A5872; --divider: #1F2C44;
+    --accent: #C9A24B; --accent-rgb: 201,162,75;
+    --accent-2: #5C7599;
+    --positive: #8FBF9F; --positive-rgb: 143,191,159; --positive-border: #3E6E52;
+    --negative: #D98686; --negative-rgb: 217,134,134; --negative-border: #6E3E3E;
+    --gradient-start: #1B2942;
+    --btn-text: #101B2D;
+  }
+
+  html { transition: none; }
+  body { transition: background 0.2s ease, color 0.2s ease; }
+  .theme-swatch {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; padding: 0; box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+  }
+  .theme-swatch.active { border-color: var(--text-strong); }
+  .filter-card { transition: all 0.15s ease; }
+  .filter-card:hover { box-shadow: 0 0 0 1px var(--accent) inset; }
+  .filter-active { box-shadow: 0 0 0 2px var(--accent) inset; background: rgba(var(--accent-rgb),0.08); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-body);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    padding: 32px 16px 64px;
+  }
+  .ledger-font { font-family: 'Fraunces', Georgia, serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  input, select, button { font-family: inherit; }
+  input:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::placeholder { color: var(--text-faint); }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 34px; font-weight: 600; margin: 0; color: var(--accent); letter-spacing: -0.01em; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+  .sub { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
+  .tab-btn {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 16px; border-radius: 9px; border: 1px solid var(--card-border);
+    background: var(--card); color: var(--text-secondary); cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .tab-btn.active { border-color: var(--accent); background: rgba(var(--accent-rgb),0.14); color: var(--text-strong); }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; }
+  .label { font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 5px; }
+  .label .hint { color: var(--text-footer); }
+  .input {
+    width: 100%; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px;
+    padding: 10px 12px; color: var(--text-strong); font-size: 14px;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .chip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  #categoryGrid { grid-template-columns: repeat(3, 1fr); }
+  .chip {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 9px 4px; border-radius: 8px; border: 1px solid var(--input-border);
+    background: var(--input-bg); color: var(--text-secondary); cursor: pointer; font-size: 10.5px; text-align: center; line-height: 1.25;
+  }
+  .chip.active { border-color: var(--accent); background: rgba(var(--accent-rgb),0.14); color: var(--text-strong); }
+  .chip svg { width: 15px; height: 15px; }
+  .btn-primary {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--accent); color: var(--btn-text); border: none; border-radius: 8px; padding: 11px 16px;
+    font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  .btn-primary:disabled { opacity: 0.5; cursor: default; }
+  .err { font-size: 12px; color: var(--negative); margin-top: 8px; }
+  .ok { font-size: 12px; color: var(--positive); margin-top: 8px; }
+  .foot-note { text-align: center; font-size: 11px; color: var(--text-footer); margin-top: 20px; line-height: 1.6; }
+  .totals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--accent);
+    background: rgba(var(--accent-rgb),0.1); border: 1px solid var(--accent); border-radius: 999px;
+    padding: 3px 9px; cursor: pointer;
+  }
+  .tot-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 10px; }
+  .tot-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .tot-head span { font-size: 10px; letter-spacing: 0.06em; color: var(--text-secondary); text-transform: uppercase; }
+  .tot-val { font-size: 16px; font-weight: 600; color: var(--text-strong); }
+  .grand {
+    background: linear-gradient(135deg, var(--gradient-start) 0%, var(--card) 100%); border: 1px solid var(--input-border);
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-head { font-size: 11px; letter-spacing: 0.1em; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px; }
+  .entry-list { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; overflow: hidden; }
+  .entry-row { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-top: 1px solid var(--divider); }
+  .entry-row:first-child { border-top: none; }
+  .entry-row:hover { background: rgba(var(--accent-rgb),0.08); }
+  .entry-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--input-bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .entry-icon svg { width: 14px; height: 14px; }
+  .entry-main { flex: 1; min-width: 0; }
+  .entry-title { font-size: 14px; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry-sub { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+  .entry-amt { font-size: 15px; font-weight: 600; color: var(--text-strong); }
+  .del-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 4px; display: flex; opacity: 0; transition: opacity .15s; }
+  .entry-row:hover .del-btn { opacity: 1; }
+  .empty { padding: 28px; text-align: center; color: var(--text-faint); font-size: 13px; }
+  .link-btn { background: none; border: none; color: var(--text-faint); font-size: 12px; cursor: pointer; }
+  select.pill {
+    font-size: 15px; color: var(--text-strong); background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 8px; padding: 8px 10px; cursor: pointer;
+  }
+  .cat-bar-row { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--divider); }
+  .cat-bar-row:first-child { border-top: none; }
+  .bar-track { height: 4px; background: var(--input-bg); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; background: var(--accent); }
+  .settings-panel {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; margin-bottom: 20px;
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary);
+    background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 999px; padding: 5px 12px;
+    transition: all 0.2s ease;
+  }
+  .status-pill.on { color: var(--positive); background: rgba(var(--positive-rgb),0.13); border-color: var(--positive-border); }
+  .status-pill.off { color: var(--negative); background: rgba(var(--negative-rgb),0.14); border-color: var(--negative-border); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); }
+  .status-dot.on { background: var(--positive); }
+  .status-dot.off { background: var(--negative); }
+  svg.icon { stroke: currentColor; fill: none; stroke-width: 2; }
+  .compare-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .compare-chart { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; }
+  .legend { display: flex; gap: 16px; justify-content: flex-end; margin-bottom: 10px; }
+  .legend-dot { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+  .legend-dot span { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .chart-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .chart-label { width: 110px; font-size: 12px; color: var(--text-body); flex-shrink: 0; }
+  .chart-bars { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .chart-bar-track { background: var(--input-bg); border-radius: 3px; height: 12px; overflow: hidden; }
+  .chart-bar-fill { height: 100%; border-radius: 3px; }
+  .chart-val { font-size: 10px; color: var(--text-faint); margin-left: 4px; }
+  .icon-picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .icon-opt { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .icon-opt.active { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb),0.12); }
+  .cust-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--divider); }
+  .cust-row:first-of-type { border-top: none; }
+  :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  .no-sync .sync-only { display: none !important; }
+  /* iPhone: Safari zooms the whole page when a text box is smaller than 16px — keep them at 16px on touch screens */
+  @media (pointer: coarse) { input, select, textarea, .input { font-size: 16px !important; } }
+  button, .chip, .tab-btn, .theme-swatch, .link-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .status-pill.warn { color: var(--accent); background: rgba(var(--accent-rgb),0.12); border-color: var(--accent); }
+  .status-dot.warn { background: var(--accent); }
+  .sync-steps { padding-left: 20px; margin: 0 0 12px; font-size: 13px; line-height: 1.65; }
+  .sync-steps li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="storageBanner" style="display:none; background:rgba(var(--negative-rgb),0.14); border:1px solid var(--negative-border); color:var(--negative); border-radius:10px; padding:10px 12px; font-size:12px; margin-bottom:14px;">
+    ⚠ This view can't save your data. Open the file in Chrome or Safari (menu → "Open in browser"), or use the web link instead — otherwise entries are lost when you close the page.
+  </div>
+  <div style="margin-bottom: 14px;">
+    <h1 id="appTitle">Expense Tracker</h1>
+  </div>
+
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom: 22px;" id="themeSwitcher">
+    <span style="font-size:11px; color:var(--text-faint);">Theme:</span>
+    <button type="button" class="theme-swatch" data-theme="terracotta" title="Terracotta &amp; Sage" style="background: linear-gradient(135deg, #C17F56 50%, #8FA878 50%);"></button>
+    <button type="button" class="theme-swatch" data-theme="sage" title="Sage &amp; Linen" style="background: linear-gradient(135deg, #7A9471 50%, #B98F5E 50%);"></button>
+    <button type="button" class="theme-swatch" data-theme="blush" title="Blush &amp; Sand" style="background: linear-gradient(135deg, #D98E82 50%, #C9A46B 50%);"></button>
+    <button type="button" class="theme-swatch" data-theme="midnight" title="Midnight" style="background: linear-gradient(135deg, #101B2D 50%, #C9A24B 50%);"></button>
+    <button type="button" class="link-btn" id="installBtn" style="display:none; margin-left:auto; color:var(--accent);">Install as app</button>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div style="display:flex; align-items:center; justify-content:space-between;" id="settingsHeaderRow">
+      <div class="section-head" id="settingsHeading" style="margin-bottom:0;">Data &amp; sync</div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="status-pill" id="statusPill"><span class="status-dot" id="statusDot"></span><span id="statusText">Not connected</span></span>
+        <button class="link-btn" id="settingsToggleBtn" style="display:none;">Settings</button>
+      </div>
+    </div>
+    <div id="settingsFields" style="margin-top:12px;">
+      <div class="foot-note sync-only" style="text-align:left; margin:0 0 12px;">
+        Optional: sync with Google Sheets to back up your data and share it with family. Skip this and everything still works — it's saved on this device.
+      </div>
+      <div class="row2 sync-only">
+        <div>
+          <label class="label">OAuth Client ID</label>
+          <input class="input" id="clientIdInput" placeholder="xxxx.apps.googleusercontent.com" />
+        </div>
+        <div>
+          <label class="label">Spreadsheet ID</label>
+          <input class="input" id="sheetIdInput" placeholder="from the sheet's URL" />
+        </div>
+      </div>
+      <label class="label sync-only">Tab name <span class="hint">(the sheet tab at the bottom — created for you if missing, default "Expenses")</span></label>
+      <div class="sync-only" style="margin-bottom:10px;">
+        <input class="input" id="tabNameInput" placeholder="Expenses" />
+      </div>
+      <div class="sync-only" style="display:flex; gap:8px;">
+        <button class="btn-primary" id="saveSettingsBtn" style="width:auto; padding:9px 16px;">Save</button>
+        <button class="btn-primary" id="connectBtn" style="width:auto; padding:9px 16px; background:var(--accent-2); color:var(--text-strong);">Connect Google Account</button>
+        <button class="btn-primary" id="createSheetBtn" style="width:auto; padding:9px 16px; background:var(--input-bg); color:var(--text-strong); border:1px solid var(--input-border);">Create a new sheet for me</button>
+      </div>
+      <div class="foot-note sync-only" id="sheetInfo" style="margin-top:8px; text-align:left;"></div>
+      <div id="syncPanel" style="margin-top:14px;"></div>
+      <div id="inviteRow" style="margin-top:12px;"><button class="link-btn" id="inviteBtn" style="color:var(--accent);">Invite someone — share this app</button></div>
+      <div id="localTools" style="margin-top:12px;">
+        <div class="foot-note" id="localNote" style="text-align:left; margin:0 0 6px;">Your data lives only in this browser. Download a backup now and then — clearing browser data would erase it.</div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+          <button class="link-btn dl-btn" id="backupBtn" style="color:var(--accent);">Download backup</button>
+          <button class="link-btn" id="restoreBtn" style="color:var(--accent);">Restore backup</button>
+          <button class="link-btn dl-btn" id="csvBtn" style="color:var(--accent);">Download expenses (.csv)</button>
+          <input type="file" id="restoreFile" style="display:none;" />
+        </div>
+        <div class="foot-note" id="moveHint" style="text-align:left; margin-top:8px;"><b>Moving to another phone or iPad?</b> On this device tap <b>Download backup</b> and send the file to yourself (AirDrop, WhatsApp, or save it to iCloud Drive). On the new device open the same app link, add it to the Home Screen, then go to <b>Settings → Restore backup</b> and pick the file. Your name, categories, expenses, budgets and bills all come across.</div>
+        <div class="foot-note" id="homeHint" style="text-align:left; margin-top:8px;">On a phone: open this page in your browser, then use the browser menu → “Add to Home Screen” to keep it like an app.</div>
+      </div>
+      <div id="googleTools" class="sync-only" style="margin-top:12px; display:none;">
+        <div style="display:flex; gap:14px; flex-wrap:wrap;">
+          <button class="link-btn dl-btn" id="csvBtn2" style="color:var(--accent);">Download expenses (.csv)</button>
+          <button class="link-btn" id="useLocalBtn" style="color:var(--text-secondary);">Stop syncing — use this device only</button>
+        </div>
+      </div>
+      <div class="foot-note sync-only" style="margin-top:10px; text-align:left;">
+        One-time setup only — saved in this browser. See the setup guide for how to get these two values.
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-panel sync-only" id="importPanel" style="display:none;">
+    <div class="section-head" style="margin-bottom:12px;">Import from another sheet</div>
+    <div class="row2">
+      <div>
+        <label class="label">Source Spreadsheet ID</label>
+        <input class="input" id="importSheetIdInput" placeholder="from the other sheet's URL" />
+      </div>
+      <div>
+        <label class="label">Source Sheet / Range <span class="hint">(e.g. "Form Responses 1")</span></label>
+        <input class="input" id="importRangeInput" placeholder="Form Responses 1" />
+      </div>
+    </div>
+    <button class="btn-primary" id="loadImportBtn" style="width:auto; padding:9px 16px; margin-bottom:12px;">Load columns</button>
+    <div id="importMappingArea"></div>
+  </div>
+
+  <div class="sync-only" style="margin-bottom: 20px;">
+    <button class="link-btn" id="toggleImportBtn">+ Import from another Google Sheet</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-page="add">Add Expense</button>
+    <button class="tab-btn" data-page="summary">Summary (MTD)</button>
+    <button class="tab-btn" data-page="compare">Compare</button>
+    <button class="tab-btn" data-page="budget">Budget</button>
+    <button class="tab-btn" data-page="pending">Pending</button>
+    <button class="tab-btn" data-page="balances">Balances</button>
+    <button class="tab-btn" data-page="customize">Customize</button>
+  </div>
+
+  <div id="page-add"></div>
+  <div id="page-summary" style="display:none;"></div>
+  <div id="page-compare" style="display:none;"></div>
+  <div id="page-budget" style="display:none;"></div>
+  <div id="page-pending" style="display:none;"></div>
+  <div id="page-balances" style="display:none;"></div>
+  <div id="page-customize" style="display:none;"></div>
+</div>
+
+<script>
+/* ---------- Safe storage (falls back to memory if the browser blocks saving) ---------- */
+let STORAGE_OK = true;
+const safeLS = (() => {
+  try {
+    const k = "__el_test__";
+    window.localStorage.setItem(k, "1");
+    window.localStorage.removeItem(k);
+    return window.localStorage;
+  } catch (e) {
+    STORAGE_OK = false;
+    const mem = {};
+    return {
+      getItem: k => (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null),
+      setItem: (k, v) => { mem[k] = String(v); },
+      removeItem: k => { delete mem[k]; },
+    };
+  }
+})();
+
+/* ---------- In-page dialogs (native pop-ups don't work in every host) ---------- */
+function uiDialog(message, asConfirm, choices) {
+  return new Promise(resolve => {
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; padding:20px; z-index:1000;";
+    const box = document.createElement("div");
+    box.setAttribute("role", "dialog");
+    box.style.cssText = "background:var(--card); color:var(--text-body); border:1px solid var(--card-border); border-radius:14px; padding:18px; max-width:420px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.3);";
+    const msg = document.createElement("div");
+    msg.style.cssText = "font-size:14px; line-height:1.55; white-space:pre-wrap; margin-bottom:16px;";
+    msg.textContent = message;
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex; gap:10px; justify-content:flex-end; align-items:center; flex-wrap:wrap;";
+    const done = v => { ov.remove(); resolve(v); };
+    let focusMe = null;
+    if (choices) {
+      const no = document.createElement("button");
+      no.className = "link-btn"; no.textContent = "Cancel"; no.style.fontSize = "13px";
+      no.addEventListener("click", () => done(null));
+      row.appendChild(no);
+      choices.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.className = "btn-primary";
+        b.style.cssText = "width:auto; padding:9px 16px;" + (i === 0 ? "" : " background:var(--input-bg); color:var(--text-strong); border:1px solid var(--input-border);");
+        b.textContent = c.label;
+        b.addEventListener("click", () => done(c.value));
+        row.appendChild(b);
+        if (i === 0) focusMe = b;
+      });
+    } else {
+      if (asConfirm) {
+        const no = document.createElement("button");
+        no.className = "link-btn"; no.textContent = "Cancel"; no.style.fontSize = "13px";
+        no.addEventListener("click", () => done(false));
+        row.appendChild(no);
+      }
+      const yes = document.createElement("button");
+      yes.className = "btn-primary"; yes.style.cssText = "width:auto; padding:9px 18px;"; yes.textContent = "OK";
+      yes.addEventListener("click", () => done(true));
+      row.appendChild(yes);
+      focusMe = yes;
+    }
+    box.appendChild(msg); box.appendChild(row); ov.appendChild(box);
+    document.body.appendChild(ov);
+    if (focusMe) focusMe.focus();
+  });
+}
+function uiAlert(message) { return uiDialog(message, false); }
+function uiConfirm(message) { return uiDialog(message, true); }
+// Offers several buttons; resolves with the chosen value, or null if cancelled.
+function uiChoose(message, choices) { return uiDialog(message, false, choices); }
+
+/* ---------- Config / constants ---------- */
+const DEFAULT_APP_TITLE = "Expense Tracker";
+// Optional: the person who hosts this page can paste their Google OAuth Client ID here
+// so friends don't have to create their own Google Cloud project.
+const DEFAULT_CLIENT_ID = "";
+const SYNC_ENABLED = false;  // false in the hosted-page build (Google sign-in can't run there)
+const CLOUD_ENABLED = false; // true in the hosted-page build: saves to the page’s built-in cloud database
+const SCRIPT_SYNC_ENABLED = true; // true in the web-app build: use several devices at once through your own Google Sheet
+const IS_ARTIFACT = false;  // true in the hosted-page build: uses the page's own save-file / install helpers
+
+// The Google Apps Script people paste into their own Google Sheet (the key is filled in when it is shown).
+const SYNC_SCRIPT_TEXT = "/*\n  Family Sync for the Expense Tracker app\n  ---------------------------------------\n  This lets the Expense Tracker app on your family's phones and iPads share one set of expenses,\n  kept in THIS Google Sheet.\n\n  How to use it (the app walks you through this too):\n    1. Paste this whole file into Extensions > Apps Script of a Google Sheet and press Save.\n    2. Deploy > New deployment > Web app.   Execute as: Me.   Who has access: Anyone.\n    3. Copy the \"Web app\" link into the Expense Tracker app.\n\n  Do not change the SECRET line below. It is the private key that stops strangers using your link.\n*/\nvar SECRET = \"__KEY__\";\nvar APP_TABS = [\"Config\", \"Budgets\", \"Pending\", \"Balances\"];\n\nfunction doGet() {\n  return out_({ ok: true, message: \"Family Sync is running. Open the Expense Tracker app to use it.\" });\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(25000);\n  } catch (err) {\n    return out_({ error: \"busy\", message: \"The sync sheet is busy. Please try again.\" });\n  }\n  try {\n    var req = JSON.parse(e.postData.contents);\n    if (!req || req.key !== SECRET) {\n      return out_({ error: \"bad_key\", message: \"That sync code doesn\\u2019t match this sheet\\u2019s script.\" });\n    }\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    switch (req.action) {\n      case \"version\": return out_({ ok: true, version: getVersion_() });\n      case \"pull\": return out_({ ok: true, version: getVersion_(), book: readBook_(ss) });\n      case \"replace\": replaceBook_(ss, req.book); return out_({ ok: true, version: bump_() });\n      case \"op\": return applyOp_(ss, req);\n      default: return out_({ error: \"bad_request\", message: \"Unknown request.\" });\n    }\n  } catch (err) {\n    return out_({ error: \"server_error\", message: String(err && err.message ? err.message : err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n\nfunction out_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction getVersion_() {\n  return parseInt(PropertiesService.getScriptProperties().getProperty(\"v\") || \"0\", 10);\n}\nfunction bump_() {\n  var v = getVersion_() + 1;\n  PropertiesService.getScriptProperties().setProperty(\"v\", String(v));\n  return v;\n}\n\n// Keep everything as plain text so dates like 2026-03-01 and amounts like 12.50 are never \"helpfully\" reformatted.\nfunction prep_(sh) {\n  try { sh.getRange(\"A:H\").setNumberFormat(\"@\"); } catch (err) {}\n}\nfunction ensureSize_(sh, rows, cols) {\n  if (sh.getMaxRows() < rows) sh.insertRowsAfter(sh.getMaxRows(), rows - sh.getMaxRows());\n  if (sh.getMaxColumns() < cols) sh.insertColumnsAfter(sh.getMaxColumns(), cols - sh.getMaxColumns());\n}\n\nfunction readBook_(ss) {\n  var sheets = ss.getSheets().map(function (sh) {\n    var rows = [];\n    if (sh.getLastRow() > 0 && sh.getLastColumn() > 0) {\n      rows = sh.getDataRange().getDisplayValues().map(function (r) {\n        var n = r.length;\n        while (n > 0 && r[n - 1] === \"\") n--;\n        return r.slice(0, n);\n      });\n    }\n    return { title: sh.getName(), gid: sh.getSheetId(), rows: rows };\n  });\n  return { sheets: sheets };\n}\n\n// start = zero-based row to write at\nfunction writeRows_(sh, start, values) {\n  if (!values || !values.length) return;\n  var w = 1;\n  values.forEach(function (r) { if (r.length > w) w = r.length; });\n  var grid = values.map(function (r) {\n    var o = [];\n    for (var c = 0; c < w; c++) o.push(r[c] === null || r[c] === undefined ? \"\" : String(r[c]));\n    return o;\n  });\n  prep_(sh);\n  ensureSize_(sh, start + grid.length, w);\n  var rg = sh.getRange(start + 1, 1, grid.length, w);\n  rg.setNumberFormat(\"@\");\n  rg.setValues(grid);\n}\n\nfunction norm_(row) {\n  var a = row.map(function (c) { return String(c === null || c === undefined ? \"\" : c); });\n  while (a.length && a[a.length - 1] === \"\") a.pop();\n  return JSON.stringify(a);\n}\nfunction rowAt_(sh, index) {\n  var w = Math.max(1, sh.getLastColumn());\n  return sh.getRange(index + 1, 1, 1, w).getDisplayValues()[0];\n}\n// The app says which row it THINKS is at the given index. If another device has moved things around, find that same row.\nfunction resolveIndex_(sh, index, expectRow) {\n  if (!expectRow) return index;\n  var want = norm_(expectRow);\n  var last = sh.getLastRow();\n  if (index < last && norm_(rowAt_(sh, index)) === want) return index;\n  if (last > 0) {\n    var vals = sh.getRange(1, 1, last, Math.max(1, sh.getLastColumn())).getDisplayValues();\n    for (var i = 0; i < vals.length; i++) {\n      if (norm_(vals[i]) === want) return i;\n    }\n  }\n  return -1;\n}\nfunction existingIds_(sh) {\n  var ids = {};\n  var last = sh.getLastRow();\n  if (last < 1 || sh.getLastColumn() < 6) return ids;\n  sh.getRange(1, 6, last, 1).getDisplayValues().forEach(function (r) { if (r[0] !== \"\") ids[String(r[0])] = true; });\n  return ids;\n}\nfunction byId_(ss, id) {\n  var all = ss.getSheets();\n  for (var i = 0; i < all.length; i++) if (all[i].getSheetId() === id) return all[i];\n  return null;\n}\n\nfunction applyOp_(ss, req) {\n  var path = String(req.path || \"\");\n  var method = String(req.method || \"GET\").toUpperCase();\n  var body = req.body ? JSON.parse(req.body) : null;\n  var expect = req.expect || [];\n\n  if (path === \":batchUpdate\") {\n    var reqs = (body && body.requests) || [];\n    var replies = [];\n    var di = 0;\n    for (var i = 0; i < reqs.length; i++) {\n      var r = reqs[i];\n      if (r.addSheet) {\n        var title = r.addSheet.properties.title;\n        var made = ss.getSheetByName(title) || ss.insertSheet(title);\n        prep_(made);\n        replies.push({ addSheet: { properties: { sheetId: made.getSheetId(), title: made.getName() } } });\n      } else if (r.deleteDimension) {\n        var rg = r.deleteDimension.range;\n        var sh = byId_(ss, rg.sheetId);\n        if (!sh) return out_({ error: \"no_sheet\", message: \"That tab no longer exists.\" });\n        var exp = expect[di++] || null;\n        var idx = resolveIndex_(sh, rg.startIndex, exp ? exp.row : null);\n        if (idx < 0) return out_({ error: \"conflict\", message: \"That row was changed on another device.\" });\n        sh.deleteRow(idx + 1);\n        replies.push({});\n      } else {\n        replies.push({});\n      }\n    }\n    return out_({ ok: true, version: bump_(), result: { replies: replies } });\n  }\n\n  var m = path.match(/^\\/values\\/([^?]+?)(:append|:clear)?(\\?.*)?$/);\n  if (!m) return out_({ error: \"bad_request\", message: \"Unsupported request.\" });\n  var range = decodeURIComponent(m[1]);\n  var kind = m[2];\n  var bang = range.lastIndexOf(\"!\");\n  var tabTitle = bang >= 0 ? range.slice(0, bang) : range;\n  var cell = bang >= 0 ? range.slice(bang + 1) : \"A1\";\n  var target = ss.getSheetByName(tabTitle);\n  if (!target) return out_({ error: \"no_sheet\", message: \"Unable to parse range: \" + range });\n\n  if (kind === \":append\") {\n    // Never add the same expense twice (e.g. when a phone re-sends after losing signal): skip rows whose id already exists.\n    var have = existingIds_(target);\n    var fresh = (body.values || []).filter(function (r) { return !(r.length >= 6 && r[5] && have[String(r[5])]); });\n    writeRows_(target, target.getLastRow(), fresh);\n  } else if (kind === \":clear\") {\n    target.clearContents();\n  } else if (method === \"PUT\") {\n    var start = parseInt((cell.match(/\\d+/) || [\"1\"])[0], 10) - 1;\n    if (req.replace) {\n      target.clearContents();\n    } else if (start >= 1 && expect[0]) {\n      start = resolveIndex_(target, start, expect[0].row);\n      if (start < 0) return out_({ error: \"conflict\", message: \"That row was changed on another device.\" });\n    }\n    writeRows_(target, start, body.values);\n  } else {\n    return out_({ error: \"bad_request\", message: \"Unsupported request.\" });\n  }\n  return out_({ ok: true, version: bump_(), result: {} });\n}\n\nfunction replaceBook_(ss, book) {\n  var seen = {};\n  ((book && book.sheets) || []).forEach(function (b) {\n    var sh = ss.getSheetByName(b.title) || ss.insertSheet(b.title);\n    seen[b.title] = true;\n    prep_(sh);\n    sh.clearContents();\n    writeRows_(sh, 0, b.rows || []);\n  });\n  APP_TABS.forEach(function (t) {\n    var sh = ss.getSheetByName(t);\n    if (sh && !seen[t]) sh.clearContents();\n  });\n}\n";
+const GROUP_NAMES = ["Essentials", "Fixed Bills", "Extras / Discretionary"];
+const DEFAULT_METHODS = [
+  { label: "Cash", icon: "wallet", liability: false },
+  { label: "Bank Account", icon: "landmark", liability: false },
+  { label: "Credit Card", icon: "card", liability: true },
+];
+const DEFAULT_CATEGORIES = [
+  { id: "Groceries", icon: "cart", group: "Essentials" },
+  { id: "Transportation", icon: "car", group: "Essentials" },
+  { id: "Subscriptions and Bills", icon: "receipt", group: "Fixed Bills" },
+  { id: "Insurance", icon: "shield", group: "Fixed Bills" },
+  { id: "Repayments", icon: "refresh", group: "Fixed Bills" },
+  { id: "Home Expenses", icon: "home", group: "Fixed Bills" },
+  { id: "Dine Out / Takeaway", icon: "utensils", group: "Extras / Discretionary" },
+  { id: "Cafes & Drinks", icon: "coffee", group: "Extras / Discretionary" },
+  { id: "Personal Expenses", icon: "user", group: "Extras / Discretionary" },
+  { id: "Others", icon: "more", group: "Extras / Discretionary" },
+];
+const PICKER_ICONS = ["wallet","users","landmark","card","cart","coffee","utensils","home","heart","refresh","more","user","shield","receipt","car","gift","book","plane","medical","film","briefcase","zap","tag"];
+
+// Live lists — loaded from the "Config" tab of your Google Sheet (shared by everyone using that sheet).
+const METHODS = [];
+const CATEGORIES = [];
+const CATEGORY_GROUPS = {};
+
+function slug(str) { return String(str).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x"; }
+function cleanName(str) { return String(str || "").replace(/[<>"`]/g, "").trim(); }
+function applyMethods(list) {
+  METHODS.length = 0;
+  list.forEach(m => METHODS.push({ id: slug(m.label), label: m.label, icon: m.icon || "card", liability: !!m.liability }));
+}
+function applyCategories(list) {
+  CATEGORIES.length = 0;
+  Object.keys(CATEGORY_GROUPS).forEach(k => delete CATEGORY_GROUPS[k]);
+  list.forEach(c => {
+    CATEGORIES.push({ id: c.id, icon: c.icon || "more" });
+    CATEGORY_GROUPS[c.id] = c.group || "Extras / Discretionary";
+  });
+}
+applyMethods(DEFAULT_METHODS);
+applyCategories(DEFAULT_CATEGORIES);
+function groupOf(category) { return CATEGORY_GROUPS[category] || "Other"; }
+
+const SHEET_RANGE_SUFFIX = "A:F"; // Date, Category, Remarks, Method, Amount, RowId(timestamp)
+function tabName() { return safeLS.getItem("el_tab_name") || "Expenses"; }
+function sheetRange(suffix) { return tabName() + "!" + suffix; }
+const SCOPES = "https://www.googleapis.com/auth/spreadsheets";
+
+const ICONS = {
+  wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  landmark: '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+  card: '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>',
+  utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>',
+  receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/>',
+  car: '<path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  swap: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  gift: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  medical: '<path d="M8 2h8v6h6v8h-6v6H8v-6H2V8h6z"/>',
+  film: '<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  tag: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>',
+};
+function icon(name, size) {
+  size = size || 15;
+  return '<svg class="icon" viewBox="0 0 24 24" width="'+size+'" height="'+size+'">' + (ICONS[name]||"") + "</svg>";
+}
+function methodInfo(id) { return METHODS.find(m => m.id === id) || METHODS[0] || { id: "", label: "Unknown", icon: "card" }; }
+function methodIdFromLabel(label) {
+  label = String(label || "").trim();
+  if (!label) return METHODS[0] ? METHODS[0].id : "";
+  const found = METHODS.find(m => m.label.toLowerCase() === label.toLowerCase());
+  if (found) return found.id;
+  // Entry uses a payment method that's no longer in the list — keep it visible instead of misfiling it.
+  const legacy = { id: slug(label), label, icon: "card", liability: false, legacy: true };
+  METHODS.push(legacy);
+  return legacy.id;
+}
+function categoryInfo(id) { return CATEGORIES.find(c => c.id === id) || { id, icon: "more" }; }
+function fmt(n) { n = Number(n) || 0; return n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function monthKey(d) { return (d||"").slice(0,7); }
+function monthLabelOf(mKey) {
+  const parts = mKey.split("-").map(Number);
+  return new Date(parts[0], parts[1]-1, 1).toLocaleDateString(undefined, {month:"long", year:"numeric"});
+}
+
+/* ---------- State ---------- */
+let state = {
+  page: "add",
+  entries: [],       // {rowIndex, date, category, note, method, amount}
+  loading: true,
+  category: "",
+  method: METHODS[0].id,
+  title: DEFAULT_APP_TITLE,
+  mode: (SYNC_ENABLED && safeLS.getItem("el_mode") === "google") ? "google" : (SCRIPT_SYNC_ENABLED && safeLS.getItem("el_mode") === "sync" && safeLS.getItem("el_sync_url") && safeLS.getItem("el_sync_key")) ? "sync" : "local", // "local" = saved on this device, no login needed
+  selectedMonth: monthKey(todayStr()),
+  compareA: "",
+  compareB: monthKey(todayStr()),
+  accessToken: null,
+  sheetGid: null,
+  summaryFilter: null, // legacy, unused
+  filterMethods: new Set(),
+  filterCategories: new Set(),
+  summaryMode: "month", // "month" | "range"
+  rangeStart: "",
+  rangeEnd: "",
+  budgets: [],
+  budgetMonth: monthKey(todayStr()),
+  editingRow: null,
+  pending: [],
+  pendingGid: null,
+  balances: [],
+};
+
+/* ---------- Google auth + Sheets API ---------- */
+let tokenClient = null;
+
+// Accepts a bare ID, "d/ID", or a full Google Sheets URL and returns just the ID.
+function cleanSheetId(v) {
+  v = (v || "").trim();
+  const m = v.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  return v.replace(/^d\//, "").split(/[\/?#\s]/)[0];
+}
+
+function dataNote() {
+  if (state.mode === "sync") return "Shared with your other devices through your family’s Google Sheet. Use Settings (top of page) for sync options and backups.";
+  if (state.mode === "cloud") return "Saved to the cloud — everyone you invite to this page sees the same data. Use Settings (top of page) to download a backup.";
+  if (!SYNC_ENABLED) return "Saved on this device. Use Settings (top of page) to download a backup.";
+  return state.mode === "google"
+    ? "Synced with your Google Sheet — anyone with access to that sheet sees the same data."
+    : "Saved on this device only. Open Settings (top of page) to back up or sync with Google Sheets.";
+}
+
+function isReady() { return state.mode !== "google" || !!state.accessToken; }
+
+function getSettings() {
+  return {
+    clientId: safeLS.getItem("el_client_id") || DEFAULT_CLIENT_ID,
+    sheetId: safeLS.getItem("el_sheet_id") || "",
+  };
+}
+
+function setStatus(text, kind) {
+  document.getElementById("statusText").textContent = text;
+  const dot = document.getElementById("statusDot");
+  dot.className = "status-dot" + (kind ? " " + kind : "");
+  const pill = document.getElementById("statusPill");
+  pill.className = "status-pill" + (kind ? " " + kind : "");
+  setSettingsCollapsed(kind === "on" || kind === "warn");
+}
+
+function setSettingsCollapsed(collapsed) {
+  document.getElementById("settingsFields").style.display = collapsed ? "none" : "block";
+  document.getElementById("settingsToggleBtn").style.display = collapsed ? "inline-block" : "none";
+}
+
+document.getElementById("settingsToggleBtn").addEventListener("click", () => setSettingsCollapsed(false));
+
+function initAuth() {
+  const { clientId } = getSettings();
+  if (!clientId || !window.google) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: SCOPES,
+    callback: () => {}, // overridden per-request by requestToken()
+  });
+  if (state.mode === "google") attemptSilentConnect();
+}
+
+function requestToken(promptMode) {
+  return new Promise((resolve, reject) => {
+    if (!tokenClient) { reject(new Error("Google sign-in not ready yet")); return; }
+    tokenClient.callback = (resp) => {
+      if (resp.error) { reject(resp); return; }
+      state.accessToken = resp.access_token;
+      resolve(resp.access_token);
+    };
+    tokenClient.requestAccessToken(promptMode === undefined ? {} : { prompt: promptMode });
+  });
+}
+
+async function attemptSilentConnect() {
+  const { sheetId } = getSettings();
+  if (!sheetId) return;
+  setStatus("Connecting…");
+  try {
+    await requestToken(""); // no UI shown; succeeds only if already granted + still signed in
+    setStatus("Connected", "on");
+    await loadEntries();
+  } catch (e) {
+    setStatus("Not connected — tap Connect");
+  }
+}
+
+document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+  const clientId = document.getElementById("clientIdInput").value.trim();
+  const sheetId = cleanSheetId(document.getElementById("sheetIdInput").value);
+  document.getElementById("sheetIdInput").value = sheetId;
+  const tabNameVal = document.getElementById("tabNameInput").value.trim() || "Expenses";
+  safeLS.setItem("el_client_id", clientId);
+  safeLS.setItem("el_sheet_id", sheetId);
+  safeLS.setItem("el_tab_name", tabNameVal);
+  initAuth();
+  if (state.mode === "local" && !clientId) setStatus("Saved on this device", "on");
+  else setStatus(clientId && sheetId ? "Saved — click Connect" : "Saved — click Connect to continue");
+});
+
+function webLinkRequired() { return !/^https?:$/.test(location.protocol); }
+const FILE_MSG = "Google sign-in only works when this app is opened from a web link (https://…), not from a downloaded file. Everything else works and is saved on this device. Ask whoever shared this with you for their web link if you'd like Google sync.";
+
+document.getElementById("connectBtn").addEventListener("click", async () => {
+  if (webLinkRequired()) { uiAlert(FILE_MSG); return; }
+  const { clientId, sheetId } = getSettings();
+  if (!clientId) { uiAlert("Enter your Google Client ID first, then Save."); return; }
+  if (!tokenClient) initAuth();
+  if (!tokenClient) { uiAlert("Google sign-in hasn't finished loading. Check your internet connection and try again in a moment."); return; }
+  setStatus("Connecting…");
+  try {
+    await requestToken(); // interactive — shows Google's sign-in/consent if needed
+    if (!sheetId) {
+      setStatus("Connected — now create or paste a sheet", "on");
+      setSettingsCollapsed(false);
+      return;
+    }
+    setStatus("Connected", "on");
+    await enableGoogleSync();
+  } catch (e) {
+    setStatus("Connection failed" + (state.mode === "local" ? " — still saved on this device" : ""), "off");
+  }
+});
+
+async function authFetch(url, opts) {
+  opts = opts || {};
+  const doFetch = () => fetch(url, Object.assign({}, opts, {
+    headers: Object.assign({ "Authorization": "Bearer " + state.accessToken }, opts.headers || {}),
+  }));
+  let res = await doFetch();
+  if (res.status === 401) {
+    // token expired mid-session — try a silent refresh once, then retry the request
+    try { await requestToken(""); res = await doFetch(); } catch (e) { /* fall through, will throw below */ }
+  }
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error("API error " + res.status + ": " + body);
+  }
+  return res.json();
+}
+
+/* ---------- On-device storage (works with no login) ----------
+   Mimics the few Google Sheets endpoints the app uses, so every feature works the same either way. */
+function loadLocalBook() {
+  try {
+    const raw = safeLS.getItem("el_local_book");
+    if (raw) { const b = JSON.parse(raw); if (b && Array.isArray(b.sheets)) return b; }
+  } catch (e) {}
+  return { sheets: [], nextGid: 1 };
+}
+function saveLocalBook(b) { safeLS.setItem("el_local_book", JSON.stringify(b)); }
+function localHasData() { return loadLocalBook().sheets.some(sh => sh.rows.length > 1); }
+
+// Applies one Sheets-style request to an in-memory "book". Shared by on-device and cloud storage.
+function bookApply(book, path, opts) {
+  opts = opts || {};
+  const method = (opts.method || "GET").toUpperCase();
+  let result = {}, mutated = false;
+  if (path.indexOf("?fields=sheets.properties") === 0) {
+    result = { sheets: book.sheets.map(sh => ({ properties: { sheetId: sh.gid, title: sh.title } })) };
+  } else if (path === ":batchUpdate") {
+    const body = JSON.parse(opts.body);
+    result = { replies: body.requests.map(r => {
+      if (r.addSheet) {
+        const sh = { title: r.addSheet.properties.title, gid: book.nextGid++, rows: [] };
+        book.sheets.push(sh); mutated = true;
+        return { addSheet: { properties: { sheetId: sh.gid, title: sh.title } } };
+      }
+      if (r.deleteDimension) {
+        const sh = book.sheets.find(x => x.gid === r.deleteDimension.range.sheetId);
+        if (sh) { sh.rows.splice(r.deleteDimension.range.startIndex, 1); mutated = true; }
+        return {};
+      }
+      return {};
+    }) };
+  } else {
+    const m = path.match(/^\/values\/([^?]+?)(:append|:clear)?(\?.*)?$/);
+    if (!m) throw new Error("Unsupported request: " + path);
+    const range = decodeURIComponent(m[1]), kind = m[2];
+    const bang = range.lastIndexOf("!");
+    const title = bang >= 0 ? range.slice(0, bang) : range;
+    const cell = bang >= 0 ? range.slice(bang + 1) : "A1";
+    const sh = book.sheets.find(x => x.title === title);
+    if (!sh) throw new Error("Unable to parse range: " + range);
+    if (kind === ":append") {
+      JSON.parse(opts.body).values.forEach(r => sh.rows.push(r)); mutated = true;
+    } else if (kind === ":clear") {
+      sh.rows = []; mutated = true;
+    } else if (method === "PUT") {
+      const start = parseInt((cell.match(/\d+/) || ["1"])[0], 10) - 1;
+      JSON.parse(opts.body).values.forEach((r, i) => {
+        while (sh.rows.length < start + i) sh.rows.push([]);
+        sh.rows[start + i] = r;
+      });
+      mutated = true;
+    } else {
+      result = { values: sh.rows.map(r => r.map(c => (c === null || c === undefined) ? "" : String(c))) };
+    }
+  }
+  return { result, mutated };
+}
+
+function localSheetsFetch(path, opts) {
+  try {
+    const book = loadLocalBook();
+    const r = bookApply(book, path, opts);
+    if (r.mutated) saveLocalBook(book);
+    return Promise.resolve(r.result);
+  } catch (e) { return Promise.reject(e); }
+}
+
+/* ---------- Cloud storage (hosted page only) — the page’s built-in database ----------
+   The same "book" of tabs is kept as a few small documents (rows in chunks), so it survives clearing the
+   browser or switching phones, and anyone invited to the page with edit access shares the same data. */
+const CLOUD_WAIT_MS = window.__CLOUD_WAIT_MS || 12000;
+const CHUNK_ROWS = 300;
+const cloud = { db: null, book: { sheets: [], nextGid: 1 }, saved: {}, inflight: 0, deferred: false, unsub: null, readOnly: false, failed: false };
+let startupLoad = Promise.resolve();
+
+function localHasUserData() { return loadLocalBook().sheets.some(sh => sh.title !== CONFIG_TAB && sh.rows.length > 1); }
+function currentBook() { return state.mode === "cloud" ? cloud.book : state.mode === "sync" ? sync.book : loadLocalBook(); }
+
+function cloudRebuild(docs) {
+  const byId = {};
+  docs.forEach(d => { if (d.exists) { const v = d.data(); if (v && typeof v.data === "string") byId[d.id] = v.data; } });
+  const book = { sheets: [], nextGid: 1 };
+  if (byId.meta) {
+    try {
+      const meta = JSON.parse(byId.meta);
+      book.nextGid = meta.nextGid || 1;
+      (meta.sheets || []).forEach(sm => {
+        let rows = [];
+        for (let i = 0; i < (sm.chunks || 0); i++) {
+          const c = byId["s" + sm.gid + "_" + i];
+          if (c) { try { rows = rows.concat(JSON.parse(c)); } catch (e) {} }
+        }
+        book.sheets.push({ title: sm.title, gid: sm.gid, rows });
+      });
+    } catch (e) { console.error("Cloud data unreadable", e); }
+  }
+  cloud.book = book;
+  cloud.saved = byId;
+}
+
+async function cloudPull() {
+  const snap = await cloud.db.collection("ledger").get();
+  cloudRebuild(snap.docs);
+}
+
+async function cloudPush() {
+  cloud.inflight++;
+  try {
+    const wanted = {};
+    const meta = { version: 1, nextGid: cloud.book.nextGid, sheets: [] };
+    cloud.book.sheets.forEach(sh => {
+      const n = Math.max(1, Math.ceil(sh.rows.length / CHUNK_ROWS));
+      meta.sheets.push({ title: sh.title, gid: sh.gid, chunks: n });
+      for (let i = 0; i < n; i++) wanted["s" + sh.gid + "_" + i] = JSON.stringify(sh.rows.slice(i * CHUNK_ROWS, (i + 1) * CHUNK_ROWS));
+    });
+    for (const id of Object.keys(wanted)) {
+      if (cloud.saved[id] !== wanted[id]) { await cloud.db.doc("ledger/" + id).set({ data: wanted[id] }); cloud.saved[id] = wanted[id]; }
+    }
+    const metaStr = JSON.stringify(meta);
+    if (cloud.saved.meta !== metaStr) { await cloud.db.doc("ledger/meta").set({ data: metaStr }); cloud.saved.meta = metaStr; }
+    for (const id of Object.keys(cloud.saved)) {
+      if (id !== "meta" && !(id in wanted)) { await cloud.db.doc("ledger/" + id).delete(); delete cloud.saved[id]; }
+    }
+  } finally {
+    cloud.inflight--;
+    if (cloud.inflight === 0 && cloud.deferred) { cloud.deferred = false; cloudReconcile(); }
+  }
+}
+
+function cloudRefreshUI() {
+  if (state.mode === "cloud" || state.mode === "sync") loadEntries({ quiet: state.page === "add" || state.page === "customize" || state.editingRow !== null });
+}
+
+async function cloudReconcile() {
+  try {
+    const before = JSON.stringify(cloud.saved);
+    await cloudPull();
+    if (JSON.stringify(cloud.saved) !== before) cloudRefreshUI();
+  } catch (e) { console.error(e); }
+}
+
+function cloudOnSnapshot(snap) {
+  if (cloud.inflight > 0) { cloud.deferred = true; return; }
+  let changed = false;
+  const seen = {};
+  snap.docs.forEach(d => { if (!d.exists) return; const v = d.data(); seen[d.id] = true; if (cloud.saved[d.id] !== (v && v.data)) changed = true; });
+  Object.keys(cloud.saved).forEach(id => { if (!seen[id]) changed = true; });
+  if (!changed) return;
+  cloudRebuild(snap.docs);
+  cloudRefreshUI();
+}
+
+function cloudError(e) {
+  const code = e && e.code ? e.code : "";
+  if (code === "quota_exceeded") return new Error("The cloud storage for this page is full. Download a backup and remove old data.");
+  if (cloud.readOnly) return new Error("You can view this page but not change it. Ask the owner to invite you as a Contributor.");
+  return new Error("Couldn’t save to the cloud" + (code ? " (" + code + ")" : "") + ". Check your connection and try again.");
+}
+
+async function cloudSheetsFetch(path, opts) {
+  opts = opts || {};
+  const mutating = (opts.method || "GET").toUpperCase() !== "GET";
+  try {
+    if (mutating) await cloudPull(); // start from the freshest copy so two devices don’t overwrite each other
+    const r = bookApply(cloud.book, path, opts);
+    if (r.mutated) await cloudPush();
+    return r.result;
+  } catch (e) {
+    if (mutating && e && e.code) { try { await cloudPull(); } catch (x) {} throw cloudError(e); }
+    throw e;
+  }
+}
+
+function archiveLocalBook() {
+  safeLS.setItem("el_local_book_archive", safeLS.getItem("el_local_book") || "");
+  safeLS.removeItem("el_local_book");
+}
+
+async function mergeLocalExpensesIntoCloud() {
+  const local = loadLocalBook().sheets.find(sh => sh.title === tabName());
+  if (!local || local.rows.length < 2) return;
+  let target = cloud.book.sheets.find(sh => sh.title === tabName());
+  if (!target) { target = { title: tabName(), gid: cloud.book.nextGid++, rows: [local.rows[0]] }; cloud.book.sheets.push(target); }
+  const have = new Set(target.rows.map(r => r[5]).filter(Boolean));
+  local.rows.slice(1).filter(r => !r[5] || !have.has(r[5])).forEach(r => target.rows.push(r));
+  await cloudPush();
+}
+
+async function initCloud() {
+  if (!CLOUD_ENABLED || !(window.claude && typeof window.claude.use === "function")) return;
+  try { await startupLoad; } catch (e) {}
+  let db = null;
+  try { db = await window.claude.use("db"); } catch (e) { db = null; }
+  if (!db) return; // not available to this viewer (signed out / outside link): stay on this device
+  cloud.db = db;
+  try {
+    const u = await window.claude.use("user");
+    if (u && typeof u.can === "function") cloud.readOnly = (await u.can("data.write")) === false;
+  } catch (e) {}
+  const first = await new Promise(resolve => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve(null); } }, CLOUD_WAIT_MS);
+    try {
+      cloud.unsub = db.collection("ledger").onSnapshot(snap => {
+        if (!done) { if (snap.metadata && snap.metadata.fromCache) return; done = true; clearTimeout(t); resolve(snap); }
+        else cloudOnSnapshot(snap);
+      }, err => { if (!done) { done = true; clearTimeout(t); resolve(null); } else console.error(err); });
+    } catch (e) { done = true; clearTimeout(t); resolve(null); }
+  });
+  if (!first) {
+    cloud.failed = true;
+    if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+    updateModeUI();
+    return;
+  }
+  cloudRebuild(first.docs);
+  const cloudHad = cloud.book.sheets.some(sh => sh.rows.length > 1);
+  const hasLocal = localHasUserData();
+  const declined = safeLS.getItem("el_cloud_declined") === "1";
+  if (!cloud.readOnly && hasLocal && !declined) {
+    try {
+      if (!cloudHad) {
+        if (await uiConfirm("Save the data that’s on this device to the cloud, so it’s backed up and available on your other devices?\n\nOK = move it to the cloud\nCancel = keep it on this device only")) {
+          cloud.book = JSON.parse(JSON.stringify(loadLocalBook()));
+          await cloudPush();
+          archiveLocalBook();
+        } else { safeLS.setItem("el_cloud_declined", "1"); }
+      } else {
+        if (await uiConfirm("This device has expenses that aren’t in the cloud yet (for example, entered while the cloud couldn’t be reached).\n\nOK = add them to the cloud\nCancel = leave them on this device")) {
+          await mergeLocalExpensesIntoCloud();
+          archiveLocalBook();
+        } else { safeLS.setItem("el_cloud_declined", "1"); }
+      }
+    } catch (e) { console.error(e); uiAlert(e.message || "Couldn’t copy your data to the cloud."); }
+  }
+  if (cloudHad) {
+    safeLS.setItem("el_onboarded", "1"); // a returning person on a new device doesn’t need the welcome screen
+    if (state.page === "customize" && !state.editingRow) state.page = "add";
+  }
+  state.mode = "cloud";
+  updateModeUI();
+  await loadEntries();
+}
+
+async function sheetsFetch(path, opts) {
+  opts = opts || {};
+  if (state.mode === "local") return localSheetsFetch(path, opts);
+  if (state.mode === "cloud") return cloudSheetsFetch(path, opts);
+  if (state.mode === "sync") return syncSheetsFetch(path, opts);
+  const { sheetId } = getSettings();
+  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + sheetId + path;
+  return authFetch(url, Object.assign({}, opts, {
+    headers: Object.assign({ "Content-Type": "application/json" }, opts.headers || {}),
+  }));
+}
+
+async function ensureHeaderAndGid() {
+  state.sheetGid = await ensureNamedSheet(tabName(), ["Date","Category","Remarks","Method","Amount","RowId"]);
+  const vals = await sheetsFetch("/values/" + encodeURIComponent(sheetRange(SHEET_RANGE_SUFFIX)));
+  if (!vals.values || vals.values.length === 0) {
+    await sheetsFetch("/values/" + encodeURIComponent(sheetRange("A1")) + ":append?valueInputOption=USER_ENTERED", {
+      method: "POST",
+      body: JSON.stringify({ values: [["Date","Category","Remarks","Method","Amount","RowId"]] }),
+    });
+  }
+}
+
+async function loadEntries(opts) {
+  const quiet = !!(opts && opts.quiet); // quiet = refresh data without re-drawing the page (keeps what you’re typing)
+  state.loading = true;
+  if (!quiet) render();
+  try {
+    await loadConfig();
+    await ensureHeaderAndGid();
+    const vals = await sheetsFetch("/values/" + encodeURIComponent(sheetRange(SHEET_RANGE_SUFFIX)));
+    const rows = (vals.values || []).slice(1); // skip header
+    state.entries = rows.map((r, i) => ({
+      sheetRow: i + 2, // 1-indexed, +1 for header
+      date: r[0] || "",
+      category: r[1] || "",
+      note: r[2] || "",
+      method: methodIdFromLabel(r[3]),
+      amount: parseFloat(r[4]) || 0,
+      rowId: r[5] || "",
+    }));
+    await loadBudgets();
+    await loadPending();
+    await loadBalances();
+  } catch (e) {
+    console.error(e);
+    setStatus("Sync error", "off");
+  } finally {
+    state.loading = false;
+    if (!quiet) render();
+  }
+}
+
+async function ensureNamedSheet(title, headerRow) {
+  const meta = await sheetsFetch("?fields=sheets.properties");
+  let sheetProps = meta.sheets.find(s => s.properties.title === title);
+  if (!sheetProps) {
+    const created = await sheetsFetch(":batchUpdate", {
+      method: "POST",
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title } } }] }),
+    });
+    await sheetsFetch("/values/" + encodeURIComponent(title + "!A1") + ":append?valueInputOption=USER_ENTERED", {
+      method: "POST",
+      body: JSON.stringify({ values: [headerRow] }),
+    });
+    return created.replies[0].addSheet.properties.sheetId;
+  }
+  return sheetProps.properties.sheetId;
+}
+
+async function deleteRowInSheet(gid, sheetRow) {
+  await sheetsFetch(":batchUpdate", {
+    method: "POST",
+    body: JSON.stringify({
+      requests: [{
+        deleteDimension: {
+          range: { sheetId: gid, dimension: "ROWS", startIndex: sheetRow - 1, endIndex: sheetRow }
+        }
+      }]
+    }),
+  });
+}
+
+const BUDGETS_TAB = "Budgets";
+
+async function ensureBudgetsSheet() {
+  const meta = await sheetsFetch("?fields=sheets.properties");
+  const exists = meta.sheets.some(s => s.properties.title === BUDGETS_TAB);
+  if (!exists) {
+    await sheetsFetch(":batchUpdate", {
+      method: "POST",
+      body: JSON.stringify({ requests: [{ addSheet: { properties: { title: BUDGETS_TAB } } }] }),
+    });
+    await sheetsFetch("/values/" + encodeURIComponent(BUDGETS_TAB + "!A1") + ":append?valueInputOption=USER_ENTERED", {
+      method: "POST",
+      body: JSON.stringify({ values: [["Month", "Category", "Amount"]] }),
+    });
+  }
+}
+
+async function loadBudgets() {
+  try {
+    await ensureBudgetsSheet();
+    const vals = await sheetsFetch("/values/" + encodeURIComponent(BUDGETS_TAB + "!A:C"));
+    const rows = (vals.values || []).slice(1);
+    state.budgets = rows.map((r, i) => ({
+      sheetRow: i + 2,
+      month: r[0] || "",
+      category: r[1] || "",
+      amount: parseFloat(r[2]) || 0,
+    }));
+  } catch (e) {
+    console.error("Budget load failed", e);
+  }
+}
+
+function getBudget(month, category) {
+  return state.budgets.find(b => b.month === month && b.category === category) || null;
+}
+
+async function saveBudget(month, category, amount) {
+  const existing = getBudget(month, category);
+  if (amount <= 0 && !existing) return; // nothing to save
+  if (existing) {
+    if (amount <= 0) {
+      // clear it out by writing 0 rather than deleting (keeps row indices stable)
+      existing.amount = 0;
+    } else {
+      existing.amount = amount;
+    }
+    await sheetsFetch("/values/" + encodeURIComponent(BUDGETS_TAB + "!A" + existing.sheetRow + ":C" + existing.sheetRow) + "?valueInputOption=USER_ENTERED", {
+      method: "PUT",
+      body: JSON.stringify({ values: [[month, category, existing.amount]] }),
+    });
+  } else {
+    await sheetsFetch("/values/" + encodeURIComponent(BUDGETS_TAB + "!A:C") + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", {
+      method: "POST",
+      body: JSON.stringify({ values: [[month, category, amount]] }),
+    });
+    await loadBudgets(); // pick up the new row's real position so a later edit updates the right row
+  }
+}
+
+/* ---------- Pending / unpaid bills ---------- */
+const PENDING_TAB = "Pending";
+
+async function loadPending() {
+  try {
+    state.pendingGid = await ensureNamedSheet(PENDING_TAB, ["Item", "Amount", "DueDate", "Category", "Method"]);
+    const vals = await sheetsFetch("/values/" + encodeURIComponent(PENDING_TAB + "!A:E"));
+    const rows = (vals.values || []).slice(1);
+    state.pending = rows.map((r, i) => ({
+      sheetRow: i + 2,
+      item: r[0] || "",
+      amount: parseFloat(r[1]) || 0,
+      dueDate: r[2] || "",
+      category: r[3] || "",
+      method: methodIdFromLabel(r[4]),
+    }));
+  } catch (e) {
+    console.error("Pending load failed", e);
+  }
+}
+
+async function addPendingItem(item, amount, dueDate, category, method) {
+  await sheetsFetch("/values/" + encodeURIComponent(PENDING_TAB + "!A:E") + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", {
+    method: "POST",
+    body: JSON.stringify({ values: [[item, amount.toFixed(2), dueDate, category, methodInfo(method).label]] }),
+  });
+}
+
+async function deletePendingRow(sheetRow) {
+  await deleteRowInSheet(state.pendingGid, sheetRow);
+}
+
+async function markPendingPaid(p) {
+  await appendEntry({
+    date: todayStr(),
+    category: p.category,
+    note: p.item,
+    method: p.method,
+    amount: p.amount,
+    rowId: Date.now() + "-" + Math.random().toString(36).slice(2,7),
+  });
+  await deletePendingRow(p.sheetRow);
+}
+
+/* ---------- Account balances ---------- */
+const BALANCES_TAB = "Balances";
+
+async function loadBalances() {
+  try {
+    await ensureNamedSheet(BALANCES_TAB, ["Method", "StartingBalance", "AsOfDate"]);
+    const vals = await sheetsFetch("/values/" + encodeURIComponent(BALANCES_TAB + "!A:C"));
+    const rows = (vals.values || []).slice(1);
+    state.balances = rows.map((r, i) => ({
+      sheetRow: i + 2,
+      method: methodIdFromLabel(r[0]),
+      startingBalance: parseFloat(r[1]) || 0,
+      asOfDate: r[2] || "",
+    }));
+  } catch (e) {
+    console.error("Balances load failed", e);
+  }
+}
+
+function getBalanceRow(methodId) {
+  return state.balances.find(b => b.method === methodId) || null;
+}
+
+async function saveBalance(methodId, startingBalance, asOfDate) {
+  const existing = getBalanceRow(methodId);
+  if (existing) {
+    existing.startingBalance = startingBalance;
+    existing.asOfDate = asOfDate;
+    await sheetsFetch("/values/" + encodeURIComponent(BALANCES_TAB + "!A" + existing.sheetRow + ":C" + existing.sheetRow) + "?valueInputOption=USER_ENTERED", {
+      method: "PUT",
+      body: JSON.stringify({ values: [[methodInfo(methodId).label, startingBalance, asOfDate]] }),
+    });
+  } else {
+    await sheetsFetch("/values/" + encodeURIComponent(BALANCES_TAB + "!A:C") + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", {
+      method: "POST",
+      body: JSON.stringify({ values: [[methodInfo(methodId).label, startingBalance, asOfDate]] }),
+    });
+    await loadBalances(); // pick up the new row's real position so a later edit updates the right row
+  }
+}
+
+function computeCurrentBalance(methodId) {
+  const row = getBalanceRow(methodId);
+  if (!row || !row.asOfDate) return null;
+  const spent = state.entries
+    .filter(e => e.method === methodId && e.date >= row.asOfDate)
+    .reduce((sum, e) => sum + e.amount, 0);
+  return row.startingBalance - spent;
+}
+
+async function appendEntry(entry) {
+  const row = [entry.date, entry.category, entry.note, methodInfo(entry.method).label, entry.amount.toFixed(2), entry.rowId];
+  await sheetsFetch("/values/" + encodeURIComponent(sheetRange(SHEET_RANGE_SUFFIX)) + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", {
+    method: "POST",
+    body: JSON.stringify({ values: [row] }),
+  });
+}
+
+async function appendRows(rows) {
+  // rows: array of [date, category, note, methodLabel, amountStr, rowId]
+  const chunkSize = 400;
+  for (let i = 0; i < rows.length; i += chunkSize) {
+    const chunk = rows.slice(i, i + chunkSize);
+    await sheetsFetch("/values/" + encodeURIComponent(sheetRange(SHEET_RANGE_SUFFIX)) + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", {
+      method: "POST",
+      body: JSON.stringify({ values: chunk }),
+    });
+  }
+}
+
+async function deleteEntryRow(sheetRow) {
+  await sheetsFetch(":batchUpdate", {
+    method: "POST",
+    body: JSON.stringify({
+      requests: [{
+        deleteDimension: {
+          range: { sheetId: state.sheetGid, dimension: "ROWS", startIndex: sheetRow - 1, endIndex: sheetRow }
+        }
+      }]
+    }),
+  });
+}
+
+async function updateEntryRow(sheetRow, entry) {
+  const row = [entry.date, entry.category, entry.note, methodInfo(entry.method).label, entry.amount.toFixed(2), entry.rowId];
+  await sheetsFetch("/values/" + encodeURIComponent(sheetRange("A" + sheetRow + ":F" + sheetRow)) + "?valueInputOption=USER_ENTERED", {
+    method: "PUT",
+    body: JSON.stringify({ values: [row] }),
+  });
+}
+
+/* ---------- Import from another sheet ---------- */
+async function fetchSourceValues(spreadsheetId, range) {
+  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + spreadsheetId + "/values/" + encodeURIComponent(range);
+  return authFetch(url);
+}
+
+function guessMethodMatch(raw) {
+  const t = (raw || "").toLowerCase().trim();
+  if (!t) return "";
+  let m = METHODS.find(x => x.label.toLowerCase() === t)
+       || METHODS.find(x => t.includes(x.label.toLowerCase()) || x.label.toLowerCase().includes(t));
+  if (!m && /\b(cc|credit|card)\b/.test(t)) m = METHODS.find(x => x.liability);
+  if (!m && t.includes("cash")) m = METHODS.find(x => /cash/i.test(x.label));
+  return m ? m.id : "";
+}
+
+function guessCategoryMatch(raw) {
+  const t = (raw || "").toLowerCase().trim();
+  const fallback = (CATEGORIES.find(c => /^others?$/i.test(c.id)) || CATEGORIES[CATEGORIES.length - 1] || {}).id || "";
+  if (!t) return fallback;
+  let c = CATEGORIES.find(x => x.id.toLowerCase() === t)
+       || CATEGORIES.find(x => t.includes(x.id.toLowerCase()) || x.id.toLowerCase().includes(t));
+  if (c) return c.id;
+  const hints = [
+    [/grocer|supermarket/, /grocer/], [/dine|restaurant|takeaway|food|meal/, /dine|food|restaurant|takeaway/],
+    [/cafe|coffee|tea|drink/, /cafe|coffee|tea|drink/], [/transport|grab|taxi|petrol|mrt|bus|fuel/, /transport|car|travel/],
+    [/insur/, /insur/], [/subscri|bill|utilit/, /subscri|bill|utilit/], [/repay|loan|debt/, /repay|loan|debt/],
+    [/home|house|rent/, /home|house|rent/], [/personal/, /personal/],
+  ];
+  for (const [inRaw, inCat] of hints) {
+    if (inRaw.test(t)) { c = CATEGORIES.find(x => inCat.test(x.id.toLowerCase())); if (c) return c.id; }
+  }
+  return fallback;
+}
+
+function parseFlexibleDate(raw) {
+  if (!raw) return "";
+  const d = new Date(raw);
+  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  // try DD/MM/YYYY fallback
+  const m = String(raw).match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+  if (m) {
+    let [_, a, b, y] = m;
+    if (y.length === 2) y = "20" + y;
+    const d2 = new Date(Number(y), Number(a) - 1, Number(b));
+    if (!isNaN(d2.getTime())) return d2.toISOString().slice(0, 10);
+  }
+  return "";
+}
+
+let importData = { headers: [], rows: [], mapping: {}, methodMap: {} };
+
+document.getElementById("toggleImportBtn").addEventListener("click", () => {
+  const panel = document.getElementById("importPanel");
+  panel.style.display = panel.style.display === "none" ? "block" : "none";
+});
+
+document.getElementById("loadImportBtn").addEventListener("click", async () => {
+  const area = document.getElementById("importMappingArea");
+  const sourceId = document.getElementById("importSheetIdInput").value.trim();
+  const range = document.getElementById("importRangeInput").value.trim() || "A:Z";
+  if (!state.accessToken) { area.innerHTML = `<div class="err">Connect your Google account first (above).</div>`; return; }
+  if (!sourceId) { area.innerHTML = `<div class="err">Enter the source Spreadsheet ID.</div>`; return; }
+  area.innerHTML = `<div class="empty" style="padding:12px;">Loading columns…</div>`;
+  try {
+    const vals = await fetchSourceValues(sourceId, range);
+    const all = vals.values || [];
+    if (all.length < 2) { area.innerHTML = `<div class="err">No data rows found in that range.</div>`; return; }
+    importData.sourceId = sourceId;
+    importData.headers = all[0];
+    importData.rows = all.slice(1);
+    importData.mapping = { date: "", category: "", amount: "", method: "", remarks: "" };
+    importData.methodMap = {};
+    renderImportMapping();
+  } catch (e) {
+    console.error(e);
+    area.innerHTML = `<div class="err">Couldn't load that sheet. Check the Spreadsheet ID and range, and that your Google account has access to it.</div>`;
+  }
+});
+
+function renderImportMapping() {
+  const area = document.getElementById("importMappingArea");
+  const opts = (selected) => `<option value="">— none —</option>` + importData.headers.map((h, i) =>
+    `<option value="${i}" ${String(i)===String(selected)?'selected':''}>${h}</option>`).join("");
+
+  area.innerHTML = `
+    <div class="foot-note" style="text-align:left; margin-top:0; margin-bottom:12px;">Found ${importData.rows.length} rows. Match your columns below.</div>
+    <div class="row2">
+      <div><label class="label">Date column</label><select class="input" id="mapDate">${opts()}</select></div>
+      <div><label class="label">Category column</label><select class="input" id="mapCategory">${opts()}</select></div>
+    </div>
+    <div class="row2">
+      <div><label class="label">Amount column</label><select class="input" id="mapAmount">${opts()}</select></div>
+      <div><label class="label">Paid by column <span class="hint">(optional)</span></label><select class="input" id="mapMethod">${opts()}</select></div>
+    </div>
+    <label class="label">Remarks column <span class="hint">(optional)</span></label>
+    <div style="margin-bottom:12px;"><select class="input" id="mapRemarks">${opts()}</select></div>
+    <div id="categoryMapArea"></div>
+    <div id="methodMapArea"></div>
+    <button class="btn-primary" id="runImportBtn" style="width:auto; padding:9px 16px; margin-top:8px;">Import ${importData.rows.length} rows</button>
+    <div class="err" id="importError"></div>
+    <div class="ok" id="importOk"></div>
+  `;
+  document.getElementById("mapCategory").addEventListener("change", renderCategoryMapping);
+  document.getElementById("mapMethod").addEventListener("change", renderMethodMapping);
+  document.getElementById("runImportBtn").addEventListener("click", runImport);
+}
+
+function renderCategoryMapping() {
+  const idx = document.getElementById("mapCategory").value;
+  const area = document.getElementById("categoryMapArea");
+  if (idx === "") { area.innerHTML = ""; return; }
+  const uniqueVals = Array.from(new Set(importData.rows.map(r => (r[idx]||"").trim()).filter(Boolean)));
+  area.innerHTML = `
+    <label class="label">Match each expense type to one of your 9 categories</label>
+    <div style="margin-bottom:12px;">
+      ${uniqueVals.map(v => {
+        const guess = guessCategoryMatch(v);
+        return `
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+          <div style="flex:1; font-size:13px; color:var(--text-body);">${v}</div>
+          <select class="input categoryMapSelect" data-raw="${v.replace(/"/g,'&quot;')}" style="width:auto;">
+            ${CATEGORIES.map(c => `<option value="${c.id}" ${c.id===guess?'selected':''}>${c.id}</option>`).join("")}
+          </select>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+
+function renderMethodMapping() {
+  const idx = document.getElementById("mapMethod").value;
+  const area = document.getElementById("methodMapArea");
+  if (idx === "") { area.innerHTML = ""; return; }
+  const uniqueVals = Array.from(new Set(importData.rows.map(r => (r[idx]||"").trim()).filter(Boolean)));
+  area.innerHTML = `
+    <label class="label">Match each value to a payment method</label>
+    <div style="margin-bottom:12px;">
+      ${uniqueVals.map(v => {
+        const guess = guessMethodMatch(v);
+        return `
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+          <div style="flex:1; font-size:13px; color:var(--text-body);">${v}</div>
+          <select class="input methodMapSelect" data-raw="${v.replace(/"/g,'&quot;')}" style="width:auto;">
+            ${METHODS.map(m => `<option value="${m.id}" ${m.id===guess?'selected':''}>${m.label}</option>`).join("")}
+          </select>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+
+async function runImport() {
+  const errEl = document.getElementById("importError");
+  const okEl = document.getElementById("importOk");
+  const btn = document.getElementById("runImportBtn");
+  errEl.textContent = ""; okEl.textContent = "";
+
+  const dateIdx = document.getElementById("mapDate").value;
+  const catIdx = document.getElementById("mapCategory").value;
+  const amtIdx = document.getElementById("mapAmount").value;
+  const methodIdx = document.getElementById("mapMethod").value;
+  const remarksIdx = document.getElementById("mapRemarks").value;
+
+  if (dateIdx === "" || catIdx === "" || amtIdx === "") {
+    errEl.textContent = "Date, Category, and Amount columns are required.";
+    return;
+  }
+
+  const methodSelects = document.querySelectorAll(".methodMapSelect");
+  const methodMap = {};
+  methodSelects.forEach(sel => { methodMap[sel.dataset.raw] = sel.value; });
+
+  const categorySelects = document.querySelectorAll(".categoryMapSelect");
+  const categoryMap = {};
+  categorySelects.forEach(sel => { categoryMap[sel.dataset.raw] = sel.value; });
+
+  btn.disabled = true;
+  btn.textContent = "Importing…";
+
+  let skipped = 0;
+  const rowsOut = [];
+  importData.rows.forEach((r, i) => {
+    const rawDate = r[dateIdx];
+    const rawCat = (r[catIdx] || "").trim();
+    const finalCat = categoryMap[rawCat] || rawCat;
+    const rawAmt = (r[amtIdx] || "").toString().replace(/[^0-9.\-]/g, "");
+    const amt = parseFloat(rawAmt);
+    const date = parseFlexibleDate(rawDate);
+    if (!date || !finalCat || !amt || amt <= 0) { skipped++; return; }
+    const rawMethod = methodIdx !== "" ? (r[methodIdx] || "").trim() : "";
+    const methodId = methodMap[rawMethod] || METHODS[0].id;
+    const remarks = remarksIdx !== "" ? (r[remarksIdx] || "").trim() : "";
+    rowsOut.push([date, finalCat, remarks, methodInfo(methodId).label, amt.toFixed(2), "import-" + Date.now() + "-" + i]);
+  });
+
+  if (rowsOut.length === 0) {
+    errEl.textContent = "Nothing valid to import — check your column mapping.";
+    btn.disabled = false;
+    btn.textContent = "Import " + importData.rows.length + " rows";
+    return;
+  }
+
+  try {
+    await appendRows(rowsOut);
+    okEl.textContent = `Imported ${rowsOut.length} rows` + (skipped ? ` (skipped ${skipped} with missing/invalid data)` : "") + ". Reloading…";
+    await loadEntries();
+    okEl.textContent = `Done — ${rowsOut.length} entries imported and synced.`;
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = "Import failed partway through. Check your connection and try again — already-imported rows are safe, re-running may create duplicates for those.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Import " + importData.rows.length + " rows";
+  }
+}
+
+/* ---------- Actions ---------- */
+async function handleAdd() {
+  const amountInput = document.getElementById("amountInput");
+  const dateInput = document.getElementById("dateInput");
+  const noteInput = document.getElementById("noteInput");
+  const errEl = document.getElementById("addError");
+  const okEl = document.getElementById("addOk");
+  errEl.textContent = ""; okEl.textContent = "";
+
+  const amt = parseFloat(amountInput.value);
+  if (!amt || amt <= 0) { errEl.textContent = "Enter an amount greater than zero."; return; }
+  if (!state.category) { errEl.textContent = "Pick what this was for."; return; }
+  if (!isReady()) { errEl.textContent = "Connect your Google account first (top of page)."; return; }
+
+  const entry = {
+    date: dateInput.value || todayStr(),
+    category: state.category,
+    note: noteInput.value.trim(),
+    method: state.method,
+    amount: amt,
+    rowId: Date.now() + "-" + Math.random().toString(36).slice(2,7),
+  };
+
+  const btn = document.getElementById("addBtn");
+  btn.disabled = true;
+  try {
+    await appendEntry(entry);
+    okEl.textContent = state.mode === "google" ? "Added ✓ synced to your sheet" : "Added ✓";
+    amountInput.value = "";
+    noteInput.value = "";
+    state.category = "";
+    await loadEntries();
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = "Couldn't save: " + (e && e.message ? e.message : "unknown error") + (state.mode === "google" ? ". Try Connect again above." : "");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function handleDelete(sheetRow) {
+  try {
+    await deleteEntryRow(sheetRow);
+    await loadEntries();
+  } catch (e) {
+    console.error(e);
+    uiAlert(state.mode === "sync" && e && e.message ? e.message : "Couldn't delete that entry. Try again.");
+  }
+}
+
+async function handleEditSave(sheetRow, form) {
+  const amt = parseFloat(form.querySelector(".edit-amount").value);
+  const date = form.querySelector(".edit-date").value;
+  const method = form.querySelector(".edit-method").value;
+  const category = form.querySelector(".edit-category").value;
+  const note = form.querySelector(".edit-note").value.trim();
+  const errEl = form.querySelector(".edit-error");
+  errEl.textContent = "";
+
+  if (!amt || amt <= 0) { errEl.textContent = "Enter an amount greater than zero."; return; }
+  if (!date) { errEl.textContent = "Pick a date."; return; }
+  if (!category) { errEl.textContent = "Pick a category."; return; }
+
+  const original = state.entries.find(e => e.sheetRow === sheetRow);
+  const saveBtn = form.querySelector(".edit-save-btn");
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving…";
+  try {
+    await updateEntryRow(sheetRow, {
+      date, category, method, note,
+      amount: amt,
+      rowId: original ? original.rowId : (Date.now() + "-" + Math.random().toString(36).slice(2,7)),
+    });
+    state.editingRow = null;
+    await loadEntries();
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = state.mode === "sync" && e && e.message ? e.message : "Couldn't save changes. Check your connection and try again.";
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save";
+  }
+}
+
+/* ---------- Rendering ---------- */
+function render() {
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === state.page);
+  });
+  document.getElementById("page-add").style.display = state.page === "add" ? "block" : "none";
+  document.getElementById("page-summary").style.display = state.page === "summary" ? "block" : "none";
+  document.getElementById("page-compare").style.display = state.page === "compare" ? "block" : "none";
+  document.getElementById("page-budget").style.display = state.page === "budget" ? "block" : "none";
+  document.getElementById("page-pending").style.display = state.page === "pending" ? "block" : "none";
+  document.getElementById("page-balances").style.display = state.page === "balances" ? "block" : "none";
+  document.getElementById("page-customize").style.display = state.page === "customize" ? "block" : "none";
+
+  if (state.page === "add") renderAdd();
+  if (state.page === "summary") renderSummary();
+  if (state.page === "compare") renderCompare();
+  if (state.page === "budget") renderBudget();
+  if (state.page === "pending") renderPending();
+  if (state.page === "balances") renderBalances();
+  if (state.page === "customize") renderCustomize();
+}
+
+function renderAdd() {
+  const el = document.getElementById("page-add");
+  el.innerHTML = `
+    ${needsBackupReminder() ? backupReminderHTML() : ""}
+    <div class="card">
+      <div class="row2">
+        <div>
+          <label class="label">Amount</label>
+          <input class="input mono" id="amountInput" type="number" inputmode="decimal" step="0.01" placeholder="0.00" />
+        </div>
+        <div>
+          <label class="label">Date <span class="hint">(auto, amend if needed)</span></label>
+          <input class="input mono" id="dateInput" type="date" value="${todayStr()}" />
+        </div>
+      </div>
+
+      <label class="label">Paid by</label>
+      <div class="chip-grid" id="methodGrid">
+        ${METHODS.map(m => `<button type="button" class="chip ${m.id===state.method?'active':''}" data-method="${m.id}">${icon(m.icon)}${m.label}</button>`).join("")}
+      </div>
+
+      <label class="label">Paid for</label>
+      <div class="chip-grid" id="categoryGrid">
+        ${CATEGORIES.map(c => `<button type="button" class="chip ${c.id===state.category?'active':''}" data-category="${c.id}">${icon(c.icon)}${c.id}</button>`).join("")}
+      </div>
+
+      <label class="label">Remarks <span class="hint">(optional — shop, who, details)</span></label>
+      <div style="margin-bottom:10px;">
+        <input class="input" id="noteInput" type="text" placeholder="e.g. NTUC Bishan, Grab to airport, John's birthday gift" />
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn-primary" id="addBtn" style="flex:1;">${icon("plus",16)} Add entry</button>
+        <span id="readyIndicator" style="width:32px; height:32px; border-radius:50%; background:var(--input-bg); border:1px solid var(--input-border); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition: all 0.2s ease;" title="Turns green once amount and category are filled in"></span>
+      </div>
+      <div class="err" id="addError"></div>
+      <div class="ok" id="addOk"></div>
+    </div>
+    <div class="foot-note">
+      ${dataNote()}
+      <br />Check the Summary tab for this month's overview.
+    </div>
+  `;
+  function updateReady() {
+    const amt = parseFloat(document.getElementById("amountInput").value);
+    const ready = amt > 0 && !!state.category;
+    const ind = document.getElementById("readyIndicator");
+    if (ready) {
+      ind.style.background = "rgba(var(--positive-rgb),0.16)";
+      ind.style.borderColor = "var(--positive-border)";
+      ind.innerHTML = icon("check", 15).replace('class="icon"', 'class="icon" style="stroke:var(--positive);"');
+    } else {
+      ind.style.background = "var(--input-bg)";
+      ind.style.borderColor = "var(--input-border)";
+      ind.innerHTML = "";
+    }
+  }
+  el.querySelectorAll("[data-method]").forEach(b => b.addEventListener("click", () => {
+    state.method = b.dataset.method;
+    el.querySelectorAll("[data-method]").forEach(x => x.classList.toggle("active", x.dataset.method === state.method));
+  }));
+  el.querySelectorAll("[data-category]").forEach(b => b.addEventListener("click", () => {
+    state.category = b.dataset.category;
+    el.querySelectorAll("[data-category]").forEach(x => x.classList.toggle("active", x.dataset.category === state.category));
+    updateReady();
+  }));
+  document.getElementById("amountInput").addEventListener("input", updateReady);
+  document.getElementById("dateInput").addEventListener("keydown", () => {});
+  document.getElementById("noteInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
+  document.getElementById("addBtn").addEventListener("click", handleAdd);
+  const bn = document.getElementById("backupNowBtn");
+  if (bn) bn.addEventListener("click", async () => { const ok = await doBackup(); if (ok !== false) { const r = document.getElementById("backupReminder"); if (r) r.remove(); } });
+  const bl = document.getElementById("backupLaterBtn");
+  if (bl) bl.addEventListener("click", () => { safeLS.setItem("el_backup_snooze", String(Date.now() + 7 * 86400000)); const r = document.getElementById("backupReminder"); if (r) r.remove(); });
+}
+
+function aggregateEntries(list) {
+  const base = {};
+  METHODS.forEach(m => { base[m.id] = 0; });
+  const catMap = {};
+  list.forEach(e => {
+    base[e.method] = (base[e.method]||0) + e.amount;
+    catMap[e.category] = (catMap[e.category]||0) + e.amount;
+  });
+  const grand = Object.values(base).reduce((a,b)=>a+b,0);
+  return { base, catMap, grand, count: list.length, list };
+}
+
+function computeStats(entries, mKey) {
+  return aggregateEntries(entries.filter(e => monthKey(e.date) === mKey));
+}
+
+function computeStatsRange(entries, start, end) {
+  return aggregateEntries(entries.filter(e => e.date && (!start || e.date >= start) && (!end || e.date <= end)));
+}
+
+function daysAgoStr(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+function availableMonths() {
+  const set = new Set(state.entries.map(e => monthKey(e.date)));
+  set.add(monthKey(todayStr()));
+  return Array.from(set).sort().reverse();
+}
+
+function renderSummary() {
+  const el = document.getElementById("page-summary");
+  if (state.loading) { el.innerHTML = `<div class="empty">Loading entries…</div>`; return; }
+
+  const months = availableMonths();
+  const thisMonth = monthKey(todayStr());
+  const isRange = state.summaryMode === "range";
+  if (isRange && !state.rangeStart && !state.rangeEnd) {
+    state.rangeEnd = todayStr();
+    state.rangeStart = daysAgoStr(6); // default: last 7 days
+  }
+  const stats = isRange ? computeStatsRange(state.entries, state.rangeStart, state.rangeEnd) : computeStats(state.entries, state.selectedMonth);
+  const periodLabel = isRange
+    ? (state.rangeStart && state.rangeEnd ? `${state.rangeStart} to ${state.rangeEnd}` : "selected range")
+    : monthLabelOf(state.selectedMonth);
+  const sortedList = [...stats.list].sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const catTotals = Object.keys(stats.catMap).map(id => ({ id, icon: categoryInfo(id).icon, total: stats.catMap[id] })).filter(c=>c.total>0).sort((a,b)=>b.total-a.total);
+  const groupTotalsMap = {};
+  Object.keys(stats.catMap).forEach(id => {
+    const g = groupOf(id);
+    groupTotalsMap[g] = (groupTotalsMap[g] || 0) + stats.catMap[id];
+  });
+  const groupOrder = ["Essentials", "Fixed Bills", "Extras / Discretionary", "Other"];
+  const groupTotals = groupOrder.map(g => ({ id: g, total: groupTotalsMap[g] || 0 })).filter(g => g.total > 0);
+
+  const fm = state.filterMethods, fc = state.filterCategories;
+  const hasFilter = fm.size > 0 || fc.size > 0;
+  const filteredList = sortedList.filter(e =>
+    (fm.size === 0 || fm.has(e.method)) && (fc.size === 0 || fc.has(e.category))
+  );
+  const filterChips = [
+    ...Array.from(fm).map(v => ({ kind: "method", value: v, label: methodInfo(v).label })),
+    ...Array.from(fc).map(v => ({ kind: "category", value: v, label: v })),
+  ];
+
+  el.innerHTML = `
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button class="tab-btn ${!isRange?'active':''}" id="modeMonthBtn" style="padding:7px 14px; font-size:12px;">By month</button>
+      <button class="tab-btn ${isRange?'active':''}" id="modeRangeBtn" style="padding:7px 14px; font-size:12px;">Date range</button>
+    </div>
+
+    ${!isRange ? `
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <select class="pill ledger-font" id="monthSelect">
+        ${months.map(m => `<option value="${m}" ${m===state.selectedMonth?'selected':''}>${monthLabelOf(m)}${m===thisMonth?' (current)':''}</option>`).join("")}
+      </select>
+    </div>` : `
+    <div class="row2" style="margin-bottom:14px;">
+      <div>
+        <label class="label">From</label>
+        <input class="input mono" id="rangeStartInput" type="date" value="${state.rangeStart}" />
+      </div>
+      <div>
+        <label class="label">To</label>
+        <input class="input mono" id="rangeEndInput" type="date" value="${state.rangeEnd}" />
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+      <button class="filter-chip" data-quick-range="6">Last 7 days</button>
+      <button class="filter-chip" data-quick-range="13">Last 14 days</button>
+      <button class="filter-chip" data-quick-range="29">Last 30 days</button>
+    </div>
+    `}
+
+    <div class="section-head">Paid by <span style="font-weight:400; text-transform:none; letter-spacing:0;">(tap to filter, pick multiple)</span></div>
+    <div class="totals-grid" style="margin-bottom:20px;">
+      ${METHODS.map(m => {
+        const active = fm.has(m.id);
+        return `
+        <div class="tot-card filter-card ${active?'filter-active':''}" data-filter-method="${m.id}" style="cursor:pointer;">
+          <div class="tot-head">${icon(m.icon,13)}<span>${m.label}</span></div>
+          <div class="tot-val mono">${fmt(stats.base[m.id])}</div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="grand">
+      <div>
+        <div class="mono" style="font-size:10px; letter-spacing:0.1em; color:var(--text-secondary); text-transform:uppercase;">
+          ${isRange ? "Range total" : (state.selectedMonth === thisMonth ? "Month-to-date total" : "Month total")}
+        </div>
+        <div class="ledger-font" style="font-size:15px; color:var(--accent); margin-top:2px;">${stats.count} ${stats.count===1?'entry':'entries'}</div>
+      </div>
+      <div class="mono" style="font-size:28px; font-weight:600; color:var(--text-strong);">${fmt(stats.grand)}</div>
+    </div>
+
+    ${groupTotals.length > 0 ? `
+    <div style="margin-bottom:20px;">
+      <div class="section-head">By group</div>
+      <div class="entry-list">
+        ${groupTotals.map((g,i) => `
+          <div class="cat-bar-row" style="${i===0?'border-top:none;':''}">
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-strong); font-weight:600;">
+                <span>${g.id}</span><span class="mono">${fmt(g.total)}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${stats.grand>0 ? (g.total/stats.grand*100) : 0}%"></div></div>
+            </div>
+          </div>`).join("")}
+      </div>
+    </div>` : ""}
+
+    ${catTotals.length > 0 ? `
+    <div style="margin-bottom:20px;">
+      <div class="section-head">By category <span style="font-weight:400; text-transform:none; letter-spacing:0;">(tap to filter, pick multiple)</span></div>
+      <div class="totals-grid" style="margin-bottom:0;">
+        ${catTotals.map(c => {
+          const active = fc.has(c.id);
+          return `
+          <div class="tot-card filter-card ${active?'filter-active':''}" data-filter-category="${c.id}" style="cursor:pointer;">
+            <div class="tot-head">${icon(c.icon,13)}<span>${c.id}</span></div>
+            <div class="tot-val mono">${fmt(c.total)}</div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>` : ""}
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+      <div class="section-head" style="margin-bottom:0;">${isRange ? "Entries in range" : `${periodLabel}'s entries`}</div>
+      ${hasFilter ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        ${filterChips.map(f => `<button class="filter-chip" data-clear-kind="${f.kind}" data-clear-value="${f.value.replace(/"/g,'&quot;')}">${f.label} ${icon("close",10)}</button>`).join("")}
+        <button class="link-btn" id="clearFilterBtn">Clear all</button>
+      </div>` : ""}
+    </div>
+    <div class="entry-list">
+      ${filteredList.length === 0 ? `<div class="empty">${hasFilter ? `No matching entries for ${periodLabel}.` : `No entries for ${periodLabel}.`}</div>` :
+        filteredList.map(e => {
+          if (state.editingRow === e.sheetRow) {
+            return `
+            <div class="entry-row edit-row" data-edit-row="${e.sheetRow}" style="flex-direction:column; align-items:stretch; gap:8px; padding:14px 16px;">
+              <div class="row2" style="margin-bottom:0;">
+                <div>
+                  <label class="label">Amount</label>
+                  <input class="input mono edit-amount" type="number" step="0.01" value="${e.amount}" />
+                </div>
+                <div>
+                  <label class="label">Date</label>
+                  <input class="input mono edit-date" type="date" value="${e.date}" />
+                </div>
+              </div>
+              <div class="row2" style="margin-bottom:0;">
+                <div>
+                  <label class="label">Paid by</label>
+                  <select class="input edit-method">
+                    ${METHODS.map(m => `<option value="${m.id}" ${m.id===e.method?'selected':''}>${m.label}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="label">Paid for</label>
+                  <select class="input edit-category">
+                    ${CATEGORIES.map(c => `<option value="${c.id}" ${c.id===e.category?'selected':''}>${c.id}</option>`).join("")}
+                    ${!CATEGORIES.some(c=>c.id===e.category) ? `<option value="${e.category}" selected>${e.category}</option>` : ""}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="label">Remarks</label>
+                <input class="input edit-note" type="text" value="${(e.note||"").replace(/"/g,'&quot;')}" />
+              </div>
+              <div class="err edit-error"></div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-primary edit-save-btn" style="width:auto; padding:9px 16px;">Save</button>
+                <button class="link-btn edit-cancel-btn">Cancel</button>
+              </div>
+            </div>`;
+          }
+          const cInfo = categoryInfo(e.category);
+          const mInfo = methodInfo(e.method);
+          const label = e.note ? `${e.category} · ${e.note}` : e.category;
+          return `
+            <div class="entry-row">
+              <div class="entry-icon">${icon(cInfo.icon,14)}</div>
+              <div class="entry-main">
+                <div class="entry-title">${label}</div>
+                <div class="entry-sub mono">${e.date} · ${mInfo.label}</div>
+              </div>
+              <div class="entry-amt mono">${fmt(e.amount)}</div>
+              <button class="del-btn edit-btn" data-edit="${e.sheetRow}">${icon("pencil",13)}</button>
+              <button class="del-btn" data-row="${e.sheetRow}">${icon("trash",14)}</button>
+            </div>`;
+        }).join("")}
+    </div>
+    <div class="foot-note">${dataNote()}</div>
+  `;
+  document.getElementById("modeMonthBtn").addEventListener("click", () => { state.summaryMode = "month"; renderSummary(); });
+  document.getElementById("modeRangeBtn").addEventListener("click", () => { state.summaryMode = "range"; renderSummary(); });
+  if (!isRange) {
+    document.getElementById("monthSelect").addEventListener("change", (e) => { state.selectedMonth = e.target.value; renderSummary(); });
+  } else {
+    document.getElementById("rangeStartInput").addEventListener("change", (e) => { state.rangeStart = e.target.value; renderSummary(); });
+    document.getElementById("rangeEndInput").addEventListener("change", (e) => { state.rangeEnd = e.target.value; renderSummary(); });
+    el.querySelectorAll("[data-quick-range]").forEach(b => b.addEventListener("click", () => {
+      const n = parseInt(b.dataset.quickRange);
+      state.rangeEnd = todayStr();
+      state.rangeStart = daysAgoStr(n);
+      renderSummary();
+    }));
+  }
+  el.querySelectorAll("[data-row]").forEach(b => b.addEventListener("click", () => handleDelete(parseInt(b.dataset.row))));
+  el.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => { state.editingRow = parseInt(b.dataset.edit); renderSummary(); }));
+  el.querySelectorAll(".edit-row").forEach(form => {
+    const sheetRow = parseInt(form.dataset.editRow);
+    form.querySelector(".edit-save-btn").addEventListener("click", () => handleEditSave(sheetRow, form));
+    form.querySelector(".edit-cancel-btn").addEventListener("click", () => { state.editingRow = null; renderSummary(); });
+  });
+  el.querySelectorAll("[data-filter-method]").forEach(b => b.addEventListener("click", () => {
+    const val = b.dataset.filterMethod;
+    fm.has(val) ? fm.delete(val) : fm.add(val);
+    renderSummary();
+  }));
+  el.querySelectorAll("[data-filter-category]").forEach(b => b.addEventListener("click", () => {
+    const val = b.dataset.filterCategory;
+    fc.has(val) ? fc.delete(val) : fc.add(val);
+    renderSummary();
+  }));
+  el.querySelectorAll("[data-clear-kind]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.clearKind === "method") fm.delete(b.dataset.clearValue); else fc.delete(b.dataset.clearValue);
+    renderSummary();
+  }));
+  const clearBtn = document.getElementById("clearFilterBtn");
+  if (clearBtn) clearBtn.addEventListener("click", () => { fm.clear(); fc.clear(); renderSummary(); });
+}
+
+function renderCompare() {
+  const el = document.getElementById("page-compare");
+  if (state.loading) { el.innerHTML = `<div class="empty">Loading entries…</div>`; return; }
+
+  const months = availableMonths();
+  if (!state.compareA) state.compareA = months[1] || months[0];
+  const statsA = computeStats(state.entries, state.compareA);
+  const statsB = computeStats(state.entries, state.compareB);
+  const allCategories = Array.from(new Set([...Object.keys(statsA.catMap), ...Object.keys(statsB.catMap)]))
+    .map(id => ({ id, label: id }))
+    .sort((x, y) => ((statsA.catMap[y.id]||0)+(statsB.catMap[y.id]||0)) - ((statsA.catMap[x.id]||0)+(statsB.catMap[x.id]||0)));
+  const maxVal = Math.max(1, ...METHODS.map(m => Math.max(statsA.base[m.id]||0, statsB.base[m.id]||0)), ...allCategories.map(c => Math.max(statsA.catMap[c.id]||0, statsB.catMap[c.id]||0)));
+
+  function deltaBadge(a,b) {
+    const diff = b - a;
+    const flat = Math.abs(diff) < 0.005;
+    const up = diff > 0;
+    const pct = a>0 ? (diff/a*100) : (diff>0?100:0);
+    const color = flat ? "var(--text-faint)" : up ? "var(--negative)" : "var(--positive)";
+    return `<span class="mono" style="color:${color}; font-weight:600; font-size:13px;">${flat?'—':(up?'+':'')+pct.toFixed(0)+'%'}</span>`;
+  }
+
+  function barRows(items, statsAObj, statsBObj, keyFn) {
+    return items.map(it => {
+      const a = keyFn(statsAObj, it.id) || 0;
+      const b = keyFn(statsBObj, it.id) || 0;
+      if (a === 0 && b === 0) return "";
+      return `
+        <div class="chart-row">
+          <div class="chart-label">${it.label || it.id}</div>
+          <div class="chart-bars">
+            <div style="display:flex; align-items:center;">
+              <div class="chart-bar-track" style="flex:1;"><div class="chart-bar-fill" style="width:${(a/maxVal*100)}%; background:var(--accent-2);"></div></div>
+              <span class="chart-val mono">${fmt(a)}</span>
+            </div>
+            <div style="display:flex; align-items:center;">
+              <div class="chart-bar-track" style="flex:1;"><div class="chart-bar-fill" style="width:${(b/maxVal*100)}%; background:var(--accent);"></div></div>
+              <span class="chart-val mono">${fmt(b)}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  const methodRows = barRows(METHODS, statsA.base, statsB.base, (obj, id) => obj[id]);
+  const catRows = barRows(allCategories, statsA.catMap, statsB.catMap, (obj, id) => obj[id]);
+
+  el.innerHTML = `
+    <div class="compare-header">
+      <select class="pill ledger-font" id="compareASelect" style="flex:1;">
+        ${months.map(m => `<option value="${m}" ${m===state.compareA?'selected':''}>${monthLabelOf(m)}</option>`).join("")}
+      </select>
+      ${icon("swap",16)}
+      <select class="pill ledger-font" id="compareBSelect" style="flex:1;">
+        ${months.map(m => `<option value="${m}" ${m===state.compareB?'selected':''}>${monthLabelOf(m)}</option>`).join("")}
+      </select>
+    </div>
+
+    <div class="grand">
+      <div>
+        <div class="mono" style="font-size:10px; letter-spacing:0.1em; color:var(--text-secondary); text-transform:uppercase;">${monthLabelOf(state.compareA)}</div>
+        <div class="mono" style="font-size:20px; font-weight:600; color:var(--text-strong); margin-top:4px;">${fmt(statsA.grand)}</div>
+      </div>
+      ${deltaBadge(statsA.grand, statsB.grand)}
+      <div style="text-align:right;">
+        <div class="mono" style="font-size:10px; letter-spacing:0.1em; color:var(--text-secondary); text-transform:uppercase;">${monthLabelOf(state.compareB)}</div>
+        <div class="mono" style="font-size:20px; font-weight:600; color:var(--text-strong); margin-top:4px;">${fmt(statsB.grand)}</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <div class="section-head">By payment method</div>
+      <div class="compare-chart">
+        <div class="legend"><div class="legend-dot"><span style="background:var(--accent-2);"></span>${monthLabelOf(state.compareA)}</div><div class="legend-dot"><span style="background:var(--accent);"></span>${monthLabelOf(state.compareB)}</div></div>
+        ${methodRows || `<div class="empty">No entries in either month.</div>`}
+      </div>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <div class="section-head">By category</div>
+      <div class="compare-chart">
+        <div class="legend"><div class="legend-dot"><span style="background:var(--accent-2);"></span>${monthLabelOf(state.compareA)}</div><div class="legend-dot"><span style="background:var(--accent);"></span>${monthLabelOf(state.compareB)}</div></div>
+        ${catRows || `<div class="empty">No entries in either month.</div>`}
+      </div>
+    </div>
+    <div class="foot-note">Blue bars are ${monthLabelOf(state.compareA)}, gold bars are ${monthLabelOf(state.compareB)}.</div>
+  `;
+  document.getElementById("compareASelect").addEventListener("change", (e) => { state.compareA = e.target.value; renderCompare(); });
+  document.getElementById("compareBSelect").addEventListener("change", (e) => { state.compareB = e.target.value; renderCompare(); });
+}
+
+function budgetMonthOptions() {
+  const set = new Set();
+  const cur = new Date();
+  for (let i = -3; i <= 6; i++) {
+    const d = new Date(cur.getFullYear(), cur.getMonth() + i, 1);
+    set.add(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"));
+  }
+  state.entries.forEach(e => set.add(monthKey(e.date)));
+  state.budgets.forEach(b => set.add(b.month));
+  return Array.from(set).sort().reverse();
+}
+
+function budgetComparisonHTML(month, stats, totalBudget, totalActual) {
+  return `
+    <div class="grand" style="margin-bottom:20px;">
+      <div>
+        <div class="mono" style="font-size:10px; letter-spacing:0.1em; color:var(--text-secondary); text-transform:uppercase;">Total budget</div>
+        <div class="mono" style="font-size:20px; font-weight:600; color:var(--text-strong); margin-top:4px;">${fmt(totalBudget)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="mono" style="font-size:10px; letter-spacing:0.1em; color:var(--text-secondary); text-transform:uppercase;">Actual spend</div>
+        <div class="mono" style="font-size:20px; font-weight:600; color:${totalBudget>0 && totalActual>totalBudget ? 'var(--negative)':'var(--text-strong)'}; margin-top:4px;">${fmt(totalActual)}</div>
+      </div>
+    </div>
+
+    <div class="section-head">Actual vs Budget by category</div>
+    <div class="card">
+      ${CATEGORIES.map(c => {
+        const budgetAmt = (getBudget(month, c.id) || {}).amount || 0;
+        const actualAmt = stats.catMap[c.id] || 0;
+        if (budgetAmt === 0 && actualAmt === 0) return "";
+        const pct = budgetAmt > 0 ? (actualAmt / budgetAmt * 100) : (actualAmt > 0 ? 100 : 0);
+        const over = budgetAmt > 0 && actualAmt > budgetAmt;
+        const barColor = budgetAmt === 0 ? "var(--text-faint)" : (over ? "var(--negative)" : "var(--positive)");
+        const remaining = budgetAmt - actualAmt;
+        return `
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
+            ${icon(c.icon,13)}
+            <div style="flex:1; font-size:13px; color:var(--text-strong);">${c.id}</div>
+            <div class="mono" style="font-size:12px; color:var(--text-secondary);">${fmt(actualAmt)}${budgetAmt>0 ? ' / '+fmt(budgetAmt) : ''}</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,pct)}%; background:${barColor};"></div></div>
+          ${budgetAmt>0 ? `<div class="mono" style="font-size:11px; color:${over?'var(--negative)':'var(--positive)'}; margin-top:3px;">${over ? 'Over by '+fmt(Math.abs(remaining)) : fmt(remaining)+' left'}</div>` : ''}
+        </div>`;
+      }).join("")}
+      ${CATEGORIES.every(c => !((getBudget(month,c.id)||{}).amount) && !stats.catMap[c.id]) ? `<div class="empty">No budget or spend set for ${monthLabelOf(month)} yet.</div>` : ""}
+    </div>
+  `;
+}
+
+function refreshBudgetComparison() {
+  const month = state.budgetMonth;
+  const stats = computeStats(state.entries, month);
+  const totalBudget = CATEGORIES.reduce((sum, c) => sum + ((getBudget(month, c.id) || {}).amount || 0), 0);
+  const area = document.getElementById("budgetComparisonArea");
+  if (area) area.innerHTML = budgetComparisonHTML(month, stats, totalBudget, stats.grand);
+}
+
+function renderBudget() {
+  const el = document.getElementById("page-budget");
+  if (state.loading) { el.innerHTML = `<div class="empty">Loading…</div>`; return; }
+
+  const months = budgetMonthOptions();
+  if (!months.includes(state.budgetMonth)) state.budgetMonth = monthKey(todayStr());
+  const month = state.budgetMonth;
+  const stats = computeStats(state.entries, month);
+  const totalBudget = CATEGORIES.reduce((sum, c) => sum + ((getBudget(month, c.id) || {}).amount || 0), 0);
+
+  el.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <select class="pill ledger-font" id="budgetMonthSelect">
+        ${months.map(m => `<option value="${m}" ${m===month?'selected':''}>${monthLabelOf(m)}</option>`).join("")}
+      </select>
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <div class="section-head">Set budget per category</div>
+      ${CATEGORIES.map(c => {
+        const b = getBudget(month, c.id);
+        const val = b && b.amount > 0 ? b.amount : "";
+        return `
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <div style="width:32px; height:32px; border-radius:8px; background:var(--input-bg); display:flex; align-items:center; justify-content:center; flex-shrink:0;">${icon(c.icon,14)}</div>
+          <div style="flex:1; font-size:13px; color:var(--text-strong);">${c.id}</div>
+          <input class="input mono budget-input" data-category="${c.id}" type="number" inputmode="decimal" step="0.01" placeholder="0.00" value="${val}" style="width:110px;" />
+        </div>`;
+      }).join("")}
+      <div class="ok" id="budgetSaveOk" style="margin-top:4px;"></div>
+    </div>
+
+    <div id="budgetComparisonArea">${budgetComparisonHTML(month, stats, totalBudget, stats.grand)}</div>
+    <div class="foot-note">Budgets are saved together with the rest of your data.</div>
+  `;
+  document.getElementById("budgetMonthSelect").addEventListener("change", (e) => { state.budgetMonth = e.target.value; renderBudget(); });
+  el.querySelectorAll(".budget-input").forEach(inp => {
+    inp.addEventListener("change", async () => {
+      const cat = inp.dataset.category;
+      const amt = parseFloat(inp.value) || 0;
+      const okEl = document.getElementById("budgetSaveOk");
+      okEl.textContent = "Saving…";
+      try {
+        await saveBudget(month, cat, amt);
+        okEl.textContent = "Saved ✓";
+        refreshBudgetComparison();
+        setTimeout(() => { if (okEl) okEl.textContent = ""; }, 2000);
+      } catch (e) {
+        console.error(e);
+        okEl.textContent = "";
+        uiAlert("Couldn't save that budget. Check your connection and try again.");
+      }
+    });
+  });
+}
+
+function renderPending() {
+  const el = document.getElementById("page-pending");
+  if (state.loading) { el.innerHTML = `<div class="empty">Loading…</div>`; return; }
+
+  const sorted = [...state.pending].sort((a,b) => (a.dueDate || "9999") < (b.dueDate || "9999") ? -1 : 1);
+  const today = todayStr();
+  const totalPending = sorted.reduce((s,p) => s + p.amount, 0);
+
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:20px;">
+      <div class="section-head">Add an unpaid item</div>
+      <div class="row2">
+        <div>
+          <label class="label">Item</label>
+          <input class="input" id="pendItem" type="text" placeholder="e.g. Conservancy fees" />
+        </div>
+        <div>
+          <label class="label">Amount</label>
+          <input class="input mono" id="pendAmount" type="number" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="label">Due date</label>
+          <input class="input mono" id="pendDue" type="date" value="${today}" />
+        </div>
+        <div>
+          <label class="label">Paid by (intended)</label>
+          <select class="input" id="pendMethod">
+            ${METHODS.map(m => `<option value="${m.id}">${m.label}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <label class="label">Category</label>
+      <div style="margin-bottom:10px;">
+        <select class="input" id="pendCategory">
+          <option value="">— choose —</option>
+          ${CATEGORIES.map(c => `<option value="${c.id}">${c.id}</option>`).join("")}
+        </select>
+      </div>
+      <button class="btn-primary" id="pendAddBtn" style="width:auto; padding:9px 16px;">${icon("plus",16)} Add to pending</button>
+      <div class="err" id="pendError"></div>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <div class="section-head" style="margin-bottom:0;">Unpaid (${sorted.length}) — ${fmt(totalPending)} owing</div>
+    </div>
+    <div class="entry-list">
+      ${sorted.length === 0 ? `<div class="empty">Nothing pending — you're all caught up.</div>` :
+        sorted.map(p => {
+          const overdue = p.dueDate && p.dueDate < today;
+          const cInfo = categoryInfo(p.category);
+          return `
+            <div class="entry-row">
+              <div class="entry-icon">${icon(cInfo.icon,14)}</div>
+              <div class="entry-main">
+                <div class="entry-title">${p.item}</div>
+                <div class="entry-sub mono" style="${overdue ? 'color:var(--negative);' : ''}">
+                  ${p.dueDate ? `Due ${p.dueDate}${overdue ? ' · overdue' : ''}` : 'No due date'} · ${methodInfo(p.method).label}
+                </div>
+              </div>
+              <div class="entry-amt mono">${fmt(p.amount)}</div>
+              <button class="del-btn" data-pay="${p.sheetRow}" title="Mark paid" style="opacity:1; color:var(--positive);">${icon("check",15)}</button>
+              <button class="del-btn" data-pend-del="${p.sheetRow}">${icon("trash",14)}</button>
+            </div>`;
+        }).join("")}
+    </div>
+    <div class="foot-note">Marking an item paid logs it as a real expense (today's date) and removes it from this list.</div>
+  `;
+
+  document.getElementById("pendAddBtn").addEventListener("click", async () => {
+    const item = document.getElementById("pendItem").value.trim();
+    const amt = parseFloat(document.getElementById("pendAmount").value);
+    const due = document.getElementById("pendDue").value;
+    const method = document.getElementById("pendMethod").value;
+    const category = document.getElementById("pendCategory").value;
+    const errEl = document.getElementById("pendError");
+    errEl.textContent = "";
+    if (!item) { errEl.textContent = "Enter what this bill is for."; return; }
+    if (!amt || amt <= 0) { errEl.textContent = "Enter an amount greater than zero."; return; }
+    if (!category) { errEl.textContent = "Pick a category."; return; }
+    const btn = document.getElementById("pendAddBtn");
+    btn.disabled = true;
+    try {
+      await addPendingItem(item, amt, due, category, method);
+      await loadPending();
+      render();
+    } catch (e) {
+      console.error(e);
+      errEl.textContent = "Couldn't save. Check your connection and try again.";
+      btn.disabled = false;
+    }
+  });
+
+  el.querySelectorAll("[data-pay]").forEach(b => b.addEventListener("click", async () => {
+    const row = parseInt(b.dataset.pay);
+    const p = state.pending.find(x => x.sheetRow === row);
+    if (!p) return;
+    b.disabled = true;
+    try {
+      await markPendingPaid(p);
+      await loadEntries();
+    } catch (e) {
+      console.error(e);
+      uiAlert("Couldn't mark this as paid. Try again.");
+      b.disabled = false;
+    }
+  }));
+
+  el.querySelectorAll("[data-pend-del]").forEach(b => b.addEventListener("click", async () => {
+    const row = parseInt(b.dataset.pendDel);
+    b.disabled = true;
+    try {
+      await deletePendingRow(row);
+      await loadPending();
+      render();
+    } catch (e) {
+      console.error(e);
+      uiAlert("Couldn't remove this item. Try again.");
+      b.disabled = false;
+    }
+  }));
+}
+
+function renderBalances() {
+  const el = document.getElementById("page-balances");
+  if (state.loading) { el.innerHTML = `<div class="empty">Loading…</div>`; return; }
+
+  let assetTotal = 0;
+  const rows = METHODS.map(m => {
+    const b = getBalanceRow(m.id);
+    const current = computeCurrentBalance(m.id);
+    if (current !== null && !m.liability) assetTotal += current;
+    return { m, b, current };
+  });
+
+  el.innerHTML = `
+    <div style="margin-bottom:20px;">
+      ${rows.map(({m, b, current}) => `
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <div style="width:32px; height:32px; border-radius:8px; background:var(--input-bg); display:flex; align-items:center; justify-content:center; flex-shrink:0;">${icon(m.icon,14)}</div>
+            <div style="flex:1; font-size:14px; color:var(--text-strong); font-weight:600;">${m.label}</div>
+            <div class="mono" style="font-size:18px; font-weight:600; color:${current!==null && current<0 ? 'var(--negative)' : 'var(--text-strong)'};">
+              ${current !== null ? fmt(current) : '—'}
+            </div>
+          </div>
+          <div class="row2" style="margin-bottom:0;">
+            <div>
+              <label class="label">Starting balance</label>
+              <input class="input mono balance-start" data-method="${m.id}" type="number" step="0.01" placeholder="0.00" value="${b ? b.startingBalance : ''}" />
+            </div>
+            <div>
+              <label class="label">As of date</label>
+              <input class="input mono balance-date" data-method="${m.id}" type="date" value="${b ? b.asOfDate : ''}" />
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="grand" style="margin-bottom:20px;">
+      <div>
+        <div class="mono" style="font-size:10px; letter-spacing:0.1em; color:var(--text-secondary); text-transform:uppercase;">Cash + Bank total</div>
+        <div class="ledger-font" style="font-size:13px; color:var(--accent); margin-top:2px;">excludes credit cards / liabilities</div>
+      </div>
+      <div class="mono" style="font-size:28px; font-weight:600; color:var(--text-strong);">${fmt(assetTotal)}</div>
+    </div>
+    <div class="foot-note" id="balanceSaveOk"></div>
+    <div class="foot-note">
+      Set how much you had as of a date, and the app subtracts every expense logged in that method since then.
+      This won't account for deposits, transfers, or top-ups you haven't logged here — update the starting balance and date whenever you want to reset the count.
+    </div>
+  `;
+
+  el.querySelectorAll(".balance-start, .balance-date").forEach(inp => {
+    inp.addEventListener("change", async () => {
+      const methodId = inp.dataset.method;
+      const startInput = el.querySelector(`.balance-start[data-method="${methodId}"]`);
+      const dateInput = el.querySelector(`.balance-date[data-method="${methodId}"]`);
+      const startVal = parseFloat(startInput.value) || 0;
+      const dateVal = dateInput.value || todayStr();
+      const okEl = document.getElementById("balanceSaveOk");
+      okEl.textContent = "Saving…";
+      try {
+        await saveBalance(methodId, startVal, dateVal);
+        okEl.textContent = "Saved ✓";
+        renderBalances();
+        setTimeout(() => { const o = document.getElementById("balanceSaveOk"); if (o) o.textContent = ""; }, 2000);
+      } catch (e) {
+        console.error(e);
+        okEl.textContent = "";
+        uiAlert("Couldn't save. Check your connection and try again.");
+      }
+    });
+  });
+}
+
+/* ---------- App title, shared config & customization ---------- */
+const CONFIG_TAB = "Config";
+
+function applyTitle(title) {
+  state.title = title || DEFAULT_APP_TITLE;
+  document.getElementById("appTitle").textContent = state.title;
+  document.title = state.title;
+  safeLS.setItem("el_title", state.title);
+}
+
+async function loadConfig() {
+  try {
+    await ensureNamedSheet(CONFIG_TAB, ["Type", "Name", "Icon", "Extra"]);
+    const vals = await sheetsFetch("/values/" + encodeURIComponent(CONFIG_TAB + "!A:D"));
+    const rows = (vals.values || []).slice(1);
+    let title = "", cats = [], meths = [];
+    rows.forEach(r => {
+      const type = r[0] || "", name = r[1] || "", ic = r[2] || "", extra = r[3] || "";
+      if (!name) return;
+      if (type === "title") title = name;
+      else if (type === "category") cats.push({ id: name, icon: ic || "more", group: extra || "Extras / Discretionary" });
+      else if (type === "method") meths.push({ label: name, icon: ic || "card", liability: extra === "liability" });
+    });
+    const needsSeed = !title || !cats.length || !meths.length;
+    if (!title) title = safeLS.getItem("el_title") || DEFAULT_APP_TITLE;
+    if (!cats.length) cats = DEFAULT_CATEGORIES;
+    if (!meths.length) meths = DEFAULT_METHODS;
+    applyMethods(meths);
+    applyCategories(cats);
+    applyTitle(title);
+    if (!METHODS.some(m => m.id === state.method)) state.method = METHODS[0].id;
+    if (state.category && !CATEGORIES.some(c => c.id === state.category)) state.category = "";
+    if (needsSeed) await saveConfig();
+  } catch (e) {
+    console.error("Config load failed", e);
+  }
+}
+
+async function saveConfig() {
+  const rows = [["Type", "Name", "Icon", "Extra"], ["title", state.title, "", ""]];
+  CATEGORIES.forEach(c => rows.push(["category", c.id, c.icon, CATEGORY_GROUPS[c.id] || ""]));
+  METHODS.filter(m => !m.legacy).forEach(m => rows.push(["method", m.label, m.icon, m.liability ? "liability" : ""]));
+  if (state.mode === "sync") {
+    // one atomic replace, so another device never sees a half-written Config tab
+    await sheetsFetch("/values/" + encodeURIComponent(CONFIG_TAB + "!A1") + "?valueInputOption=RAW", { method: "PUT", body: JSON.stringify({ values: rows }), replace: true });
+    return;
+  }
+  await sheetsFetch("/values/" + encodeURIComponent(CONFIG_TAB + "!A:D") + ":clear", { method: "POST", body: "{}" });
+  await sheetsFetch("/values/" + encodeURIComponent(CONFIG_TAB + "!A1") + "?valueInputOption=RAW", {
+    method: "PUT",
+    body: JSON.stringify({ values: rows }),
+  });
+}
+
+function updateSheetInfo() {
+  const { sheetId } = getSettings();
+  const el = document.getElementById("sheetInfo");
+  if (!el) return;
+  const warn = webLinkRequired() ? `<div style="color:var(--negative); margin-bottom:6px;">⚠ Opened from a file: Google sync isn't available here (Google only allows sign-in from a web link). Everything else works and is saved on this device.</div>` : "";
+  el.innerHTML = warn + (sheetId
+    ? `Using sheet ID <span class="mono">${sheetId}</span> · <a href="https://docs.google.com/spreadsheets/d/${sheetId}" target="_blank" rel="noopener" style="color:var(--accent);">open in Google Sheets</a>.
+       To share with someone, use Google Sheets' Share button (Editor), then give them this ID.`
+    : `No sheet yet — click <b>Create a new sheet for me</b> after connecting, or paste an existing Spreadsheet ID above.`);
+}
+
+document.getElementById("createSheetBtn").addEventListener("click", async () => {
+  if (!state.accessToken) { uiAlert("Click Connect Google Account first."); return; }
+  const btn = document.getElementById("createSheetBtn");
+  btn.disabled = true;
+  try {
+    const res = await authFetch("https://sheets.googleapis.com/v4/spreadsheets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ properties: { title: (state.title || DEFAULT_APP_TITLE) + " — data" }, sheets: [{ properties: { title: "Expenses" } }] }),
+    });
+    safeLS.setItem("el_sheet_id", res.spreadsheetId);
+    safeLS.setItem("el_tab_name", "Expenses");
+    document.getElementById("sheetIdInput").value = res.spreadsheetId;
+    document.getElementById("tabNameInput").value = "Expenses";
+    setStatus("Connected", "on");
+    await enableGoogleSync();
+    updateSheetInfo();
+  } catch (e) {
+    console.error(e);
+    uiAlert("Couldn't create the sheet. Check your connection and try again.");
+  } finally {
+    btn.disabled = false;
+  }
+});
+document.getElementById("saveSettingsBtn").addEventListener("click", updateSheetInfo);
+
+let newCatIcon = "more", newMethIcon = "card";
+
+function iconPickerHTML(kind, selected) {
+  return `<div class="icon-picker" data-picker="${kind}">` +
+    PICKER_ICONS.map(i => `<button type="button" class="icon-opt ${i === selected ? "active" : ""}" data-icon="${i}">${icon(i, 16)}</button>`).join("") +
+    `</div>`;
+}
+
+function renderCustomize() {
+  const el = document.getElementById("page-customize");
+  if (!safeLS.getItem("el_onboarded") && !state.customizeFull) {
+    // First launch: just a name and a Start button. Everything else can be tweaked later.
+    el.innerHTML = `<div class="card" style="border-color:var(--accent);">
+      <div class="section-head" style="color:var(--accent);">Welcome 👋</div>
+      <div style="font-size:14px; line-height:1.55; margin-bottom:14px;">Give your tracker a name to get started. You can add your own categories and payment methods any time from the <b>Customize</b> tab.</div>
+      <label class="label">Name</label>
+      <input class="input" id="welcomeName" type="text" value="${state.title.replace(/"/g, "&quot;")}" placeholder="e.g. The Lim Family Spending" style="margin-bottom:14px;" />
+      <button class="btn-primary" id="welcomeStart">Start</button>
+      <div style="margin-top:12px; text-align:center;"><button class="link-btn" id="welcomeMore" style="color:var(--accent);">Customize categories &amp; payment methods first</button></div>
+      ${SCRIPT_SYNC_ENABLED ? '<div style="margin-top:8px; text-align:center;"><button class="link-btn" id="welcomeJoin" style="color:var(--text-secondary); font-size:13px;">Already use this on another device? Join with a code</button></div>' : ""}
+    </div>`;
+    document.getElementById("welcomeStart").addEventListener("click", async () => {
+      const v = cleanName(document.getElementById("welcomeName").value);
+      safeLS.setItem("el_onboarded", "1");
+      if (v && v !== state.title) { applyTitle(v); try { await saveConfig(); } catch (e) { /* saved on the next sync */ } }
+      state.page = "add"; render();
+    });
+    document.getElementById("welcomeMore").addEventListener("click", () => { state.customizeFull = true; renderCustomize(); });
+    const wj = document.getElementById("welcomeJoin");
+    if (wj) wj.addEventListener("click", () => { syncView = "join"; setSettingsCollapsed(false); renderSyncPanel(); window.scrollTo(0, 0); });
+    return;
+  }
+  const usedMethodLabels = new Set(state.entries.map(e => methodInfo(e.method).label));
+  el.innerHTML = `
+    ${!safeLS.getItem("el_onboarded") ? `<div class="card" style="margin-bottom:16px; border-color:var(--accent);">
+      <div class="section-head" style="color:var(--accent);">Welcome 👋</div>
+      <div style="font-size:13px; line-height:1.55; color:var(--text-body);">Give your tracker a name, then add or remove payment methods and categories so they match how you spend. You can change all of this any time from the Customize tab. When you're happy, tap <b>Done</b> at the bottom.</div>
+    </div>` : ""}
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-head">App name</div>
+      <div style="display:flex; gap:8px;">
+        <input class="input" id="custTitle" type="text" value="${state.title.replace(/"/g, "&quot;")}" placeholder="e.g. The Tan Family Expenses" />
+        <button class="btn-primary" id="custTitleSave" style="width:auto; padding:9px 16px;">Save</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-head">Payment methods</div>
+      ${METHODS.filter(m => !m.legacy).map(m => `
+        <div class="cust-row">
+          <div class="entry-icon">${icon(m.icon, 14)}</div>
+          <div style="flex:1; font-size:14px; color:var(--text-strong);">${m.label}</div>
+          <label style="font-size:11px; color:var(--text-secondary); display:flex; align-items:center; gap:5px;">
+            <input type="checkbox" class="meth-liab" data-id="${m.id}" ${m.liability ? "checked" : ""} /> credit / liability
+          </label>
+          <button class="link-btn meth-del" data-id="${m.id}" title="Remove">${icon("trash", 14)}</button>
+        </div>`).join("")}
+      <div style="margin-top:14px;">
+        <label class="label">Add a payment method</label>
+        <input class="input" id="newMethName" type="text" placeholder="e.g. PayNow, Wife's Credit Card" style="margin-bottom:8px;" />
+        ${iconPickerHTML("method", newMethIcon)}
+        <label style="font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:6px; margin-bottom:10px;">
+          <input type="checkbox" id="newMethLiab" /> This is a credit card / liability (excluded from the Cash + Bank total)
+        </label>
+        <button class="btn-primary" id="addMethBtn" style="width:auto; padding:9px 16px;">${icon("plus", 16)} Add method</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="section-head">Expense categories</div>
+      ${CATEGORIES.map(c => `
+        <div class="cust-row">
+          <div class="entry-icon">${icon(c.icon, 14)}</div>
+          <div style="flex:1; font-size:14px; color:var(--text-strong);">${c.id}</div>
+          <select class="input cat-group" data-id="${c.id}" style="width:auto; padding:6px 8px; font-size:12px;">
+            ${GROUP_NAMES.map(g => `<option ${CATEGORY_GROUPS[c.id] === g ? "selected" : ""}>${g}</option>`).join("")}
+          </select>
+          <button class="link-btn cat-del" data-id="${c.id}" title="Remove">${icon("trash", 14)}</button>
+        </div>`).join("")}
+      <div style="margin-top:14px;">
+        <label class="label">Add a category</label>
+        <input class="input" id="newCatName" type="text" placeholder="e.g. Pets, Kids, Medical" style="margin-bottom:8px;" />
+        ${iconPickerHTML("category", newCatIcon)}
+        <label class="label">Group (used for the "By group" summary)</label>
+        <select class="input" id="newCatGroup" style="margin-bottom:10px;">
+          ${GROUP_NAMES.map(g => `<option>${g}</option>`).join("")}
+        </select>
+        <button class="btn-primary" id="addCatBtn" style="width:auto; padding:9px 16px;">${icon("plus", 16)} Add category</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="custDone" style="margin-bottom:8px;">Done — start adding expenses</button>
+    <div class="err" id="custError"></div>
+    <div class="ok" id="custOk"></div>
+    <div class="foot-note">
+      ${state.mode === "sync" ? 'These lists are shared through your Google Sheet, so every connected device sees the same names, categories and payment methods.' : state.mode === "cloud" ? 'These lists are saved to the cloud together with your data, so everyone you invite sees the same names, categories and payment methods.' : state.mode === "google" ? 'These lists are saved in a "Config" tab of your Google Sheet, so everyone using the same sheet sees the same names, categories and methods.' : (SYNC_ENABLED ? 'These lists are saved on this device. If you later connect Google Sheets, they go with your data.' : 'These lists are saved on this device.')}
+      Removing an item doesn't delete past entries — they keep their old name and still show in summaries. To rename something, add the new name and remove the old one.
+    </div>
+  `;
+
+  document.getElementById("custDone").addEventListener("click", () => {
+    safeLS.setItem("el_onboarded", "1");
+    state.page = "add";
+    render();
+  });
+  const err = (m) => { document.getElementById("custError").textContent = m || ""; };
+  const ok = (m) => { const o = document.getElementById("custOk"); o.textContent = m || ""; if (m) setTimeout(() => { o.textContent = ""; }, 2000); };
+  const persist = async (okMsg) => {
+    try { await saveConfig(); ok(okMsg || "Saved ✓"); } catch (e) { console.error(e); err("Couldn't save. Check your connection and try again."); }
+  };
+  const requireConnected = () => { if (!isReady()) { err("Connect your Google account first (top of page)."); return false; } return true; };
+
+  document.getElementById("custTitleSave").addEventListener("click", async () => {
+    if (!requireConnected()) return;
+    const v = cleanName(document.getElementById("custTitle").value);
+    if (!v) { err("Enter a name."); return; }
+    err(""); applyTitle(v); await persist();
+  });
+
+  el.querySelectorAll(".icon-picker").forEach(pick => pick.querySelectorAll(".icon-opt").forEach(b => b.addEventListener("click", () => {
+    if (pick.dataset.picker === "method") newMethIcon = b.dataset.icon; else newCatIcon = b.dataset.icon;
+    pick.querySelectorAll(".icon-opt").forEach(x => x.classList.toggle("active", x === b));
+  })));
+
+  document.getElementById("addMethBtn").addEventListener("click", async () => {
+    if (!requireConnected()) return;
+    const name = cleanName(document.getElementById("newMethName").value);
+    if (!name) { err("Enter a name for the payment method."); return; }
+    if (METHODS.some(m => m.label.toLowerCase() === name.toLowerCase() && !m.legacy)) { err("That payment method already exists."); return; }
+    err("");
+    const legacyIdx = METHODS.findIndex(m => m.label.toLowerCase() === name.toLowerCase() && m.legacy);
+    if (legacyIdx >= 0) METHODS.splice(legacyIdx, 1);
+    METHODS.push({ id: slug(name), label: name, icon: newMethIcon, liability: document.getElementById("newMethLiab").checked });
+    await persist("Method added ✓");
+    renderCustomize();
+  });
+
+  el.querySelectorAll(".meth-liab").forEach(cb => cb.addEventListener("change", async () => {
+    if (!requireConnected()) { cb.checked = !cb.checked; return; }
+    const m = METHODS.find(x => x.id === cb.dataset.id);
+    if (m) { m.liability = cb.checked; await persist(); }
+  }));
+
+  el.querySelectorAll(".meth-del").forEach(b => b.addEventListener("click", async () => {
+    if (!requireConnected()) return;
+    const m = METHODS.find(x => x.id === b.dataset.id);
+    if (!m) return;
+    if (METHODS.filter(x => !x.legacy).length <= 1) { err("You need at least one payment method."); return; }
+    const used = usedMethodLabels.has(m.label);
+    if (!await uiConfirm(`Remove "${m.label}"?` + (used ? "\n\nPast entries paid this way will keep the name and still appear in summaries." : ""))) return;
+    err("");
+    METHODS.splice(METHODS.indexOf(m), 1);
+    if (state.method === m.id) state.method = METHODS[0].id;
+    await persist("Method removed ✓");
+    if (used) methodIdFromLabel(m.label); // keep old entries visible as a legacy method
+    renderCustomize();
+  }));
+
+  document.getElementById("addCatBtn").addEventListener("click", async () => {
+    if (!requireConnected()) return;
+    const name = cleanName(document.getElementById("newCatName").value);
+    if (!name) { err("Enter a name for the category."); return; }
+    if (CATEGORIES.some(c => c.id.toLowerCase() === name.toLowerCase())) { err("That category already exists."); return; }
+    err("");
+    CATEGORIES.push({ id: name, icon: newCatIcon });
+    CATEGORY_GROUPS[name] = document.getElementById("newCatGroup").value;
+    await persist("Category added ✓");
+    renderCustomize();
+  });
+
+  el.querySelectorAll(".cat-group").forEach(sel => sel.addEventListener("change", async () => {
+    if (!requireConnected()) return;
+    CATEGORY_GROUPS[sel.dataset.id] = sel.value;
+    await persist();
+  }));
+
+  el.querySelectorAll(".cat-del").forEach(b => b.addEventListener("click", async () => {
+    if (!requireConnected()) return;
+    const id = b.dataset.id;
+    if (CATEGORIES.length <= 1) { err("You need at least one category."); return; }
+    const used = state.entries.some(e => e.category === id);
+    if (!await uiConfirm(`Remove "${id}"?` + (used ? "\n\nPast entries in this category keep the name and still appear in summaries." : ""))) return;
+    err("");
+    CATEGORIES.splice(CATEGORIES.findIndex(c => c.id === id), 1);
+    delete CATEGORY_GROUPS[id];
+    if (state.category === id) state.category = "";
+    await persist("Category removed ✓");
+    renderCustomize();
+  }));
+}
+
+/* ---------- Switching between "this device" and Google Sheets ---------- */
+async function migrateBookToGoogle(book) {
+  for (const sh of book.sheets) {
+    if (!sh.rows.length) continue;
+    const target = sh.title === "Expenses" ? tabName() : sh.title;
+    await ensureNamedSheet(target, sh.rows[0]);
+    if (target === CONFIG_TAB) {
+      await sheetsFetch("/values/" + encodeURIComponent(target + "!A:D") + ":clear", { method: "POST", body: "{}" });
+      await sheetsFetch("/values/" + encodeURIComponent(target + "!A1") + "?valueInputOption=RAW", { method: "PUT", body: JSON.stringify({ values: sh.rows }) });
+      continue;
+    }
+    const first = await sheetsFetch("/values/" + encodeURIComponent(target + "!A1:A1"));
+    if (!first.values || !first.values.length) {
+      await sheetsFetch("/values/" + encodeURIComponent(target + "!A:F") + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", { method: "POST", body: JSON.stringify({ values: [sh.rows[0]] }) });
+    }
+    const data = sh.rows.slice(1);
+    for (let i = 0; i < data.length; i += 400) {
+      await sheetsFetch("/values/" + encodeURIComponent(target + "!A:F") + ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS", { method: "POST", body: JSON.stringify({ values: data.slice(i, i + 400) }) });
+    }
+  }
+}
+
+async function enableGoogleSync() {
+  if (state.mode === "local") {
+    let snapshot = null;
+    if (localHasData() && await uiConfirm("Copy the data saved on this device into your Google Sheet?\n\nOK = copy it over (best for a new, empty sheet)\nCancel = just connect and use what's already in the sheet")) {
+      snapshot = JSON.parse(JSON.stringify(loadLocalBook()));
+    }
+    state.mode = "google";
+    safeLS.setItem("el_mode", "google");
+    if (snapshot) await migrateBookToGoogle(snapshot);
+  }
+  await loadEntries();
+  updateModeUI();
+}
+
+function updateModeUI() {
+  const m = state.mode;
+  const googleMode = m === "google";
+  document.getElementById("localTools").style.display = googleMode ? "none" : "block";
+  document.getElementById("googleTools").style.display = googleMode ? "block" : "none";
+  document.getElementById("toggleImportBtn").parentElement.style.display = googleMode ? "block" : "none";
+  if (!googleMode) document.getElementById("importPanel").style.display = "none";
+  const note = document.getElementById("localNote");
+  if (m === "cloud") {
+    note.textContent = "Your data is saved to the cloud for this page, so it’s safe if you clear this browser or switch devices. Everyone you invite to the page sees the same data. You can still download a backup.";
+    setStatus(cloud.readOnly ? "View only" : "Saved to the cloud", cloud.readOnly ? "off" : "on");
+  } else if (m === "sync") {
+    note.textContent = "Your data is kept on this device and shared through your family’s Google Sheet, so every connected device shows the same expenses. You can still download a backup. " + lastBackupText();
+    const waiting = sync.queue.length;
+    setStatus(sync.offline ? "Offline" + (waiting ? " — " + waiting + " waiting to sync" : "") : "Synced", sync.offline ? "warn" : "on");
+    renderSyncPanel();
+  } else if (m === "local") {
+    note.textContent = "Your data lives only on this device. Download a backup now and then — losing or resetting the phone, or clearing its data, would erase it. " + lastBackupText();
+    if (cloud.failed) setStatus("Cloud unreachable — saved on this device for now", "off");
+    else setStatus(STORAGE_OK ? "Saved on this device" : "Can’t save in this view", STORAGE_OK ? "on" : "off");
+  }
+  document.getElementById("storageBanner").style.display = (m === "local" && !STORAGE_OK) ? "block" : "none";
+  updateSheetInfo();
+}
+
+let DOWNLOADS = null;
+// True when running inside the Android app wrapper (Capacitor), where normal file downloads don’t work.
+const NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+let _nativePlugins = null;
+function nativePlugins() {
+  if (!_nativePlugins) _nativePlugins = { fs: window.Capacitor.registerPlugin("Filesystem"), share: window.Capacitor.registerPlugin("Share") };
+  return _nativePlugins;
+}
+function applyDownloadUi() {
+  const ok = !IS_ARTIFACT || !!DOWNLOADS;
+  document.querySelectorAll(".dl-btn").forEach(b => { b.style.display = ok ? "" : "none"; });
+}
+async function initHostedHelpers() {
+  if (!(window.claude && typeof window.claude.use === "function")) return;
+  try { DOWNLOADS = await window.claude.use("downloads"); } catch (e) { DOWNLOADS = null; }
+  applyDownloadUi();
+  try {
+    const desktop = await window.claude.use("desktop");
+    if (!desktop || !desktop.install) return;
+    const btn = document.getElementById("installBtn");
+    const offer = (st) => {
+      if (st === "opened" || st === "cancelled") return;
+      const canOpen = st === "installed" && desktop.install.open;
+      if (canOpen || st === "available") {
+        btn.style.display = "";
+        btn.textContent = canOpen ? "Open app" : "Install as app";
+        btn.onclick = () => desktop.install[canOpen ? "open" : "request"]().then(offer, console.error);
+      } else { btn.style.display = "none"; }
+    };
+    offer(await desktop.install.state());
+  } catch (e) { /* install isn't offered here — fine */ }
+}
+
+const PREFER_SHARE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+// Hands a file to the user. Returns true when it was handed off (saved / shared), false if cancelled or it failed.
+async function downloadFile(name, text, mime) {
+  if (NATIVE) {
+    // Save into the app’s temporary folder, then open the phone’s share sheet (WhatsApp, Drive, Files…).
+    try {
+      const { fs, share } = nativePlugins();
+      const w = await fs.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+      await share.share({ title: name, url: w.uri, dialogTitle: "Save or send this file" });
+      return true;
+    } catch (e) {
+      if (!/cancel|dismiss/i.test((e && e.message) || "")) uiAlert("Couldn’t export the file: " + ((e && e.message) || "unknown error"));
+      return false;
+    }
+  }
+  if (IS_ARTIFACT) {
+    if (!DOWNLOADS) return false;
+    try { await DOWNLOADS.save({ filename: name, data: text }); return true; }
+    catch (e) { if (!e || e.code !== "declined") uiAlert("Couldn’t save the file here (" + ((e && e.code) || "error") + ")."); return false; }
+  }
+  if (PREFER_SHARE && navigator.canShare && typeof File === "function") {
+    // iPhone / Android: the share sheet lets people save to Files / Drive or send it on WhatsApp
+    try {
+      const file = new File([text], name, { type: mime });
+      if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; }
+    } catch (e) {
+      if (e && e.name === "AbortError") return false; // they closed the share sheet
+      // anything else: fall back to a normal download below
+    }
+  }
+  const blob = new Blob([text], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  return true;
+}
+
+function daysSinceBackup() {
+  const t = parseInt(safeLS.getItem("el_last_backup") || "0", 10);
+  return t ? Math.floor((Date.now() - t) / 86400000) : null;
+}
+function lastBackupText() {
+  const d = daysSinceBackup();
+  return d === null ? "You haven’t made a backup yet." : d === 0 ? "Last backup: today." : "Last backup: " + d + " day" + (d === 1 ? "" : "s") + " ago.";
+}
+async function doBackup() {
+  const ok = await downloadFile("expense-tracker-backup-" + todayStr() + ".json", buildBackupJSON(), "application/json");
+  if (ok !== false) { safeLS.setItem("el_last_backup", String(Date.now())); updateModeUI(); }
+  return ok;
+}
+function needsBackupReminder() {
+  if (state.mode !== "local" || state.entries.length < 10) return false;
+  const snooze = parseInt(safeLS.getItem("el_backup_snooze") || "0", 10);
+  if (snooze && Date.now() < snooze) return false;
+  const d = daysSinceBackup();
+  return d === null || d >= 14;
+}
+function backupReminderHTML() {
+  return `<div class="card" id="backupReminder" style="margin-bottom:14px; border-color:var(--accent);">
+    <div style="font-size:13px; line-height:1.5; color:var(--text-body);"><b>Back up your expenses.</b> They’re saved on this phone only, so a backup keeps them safe if the phone is lost or reset. ${lastBackupText()}</div>
+    <div style="display:flex; gap:16px; margin-top:8px;">
+      <button class="link-btn" id="backupNowBtn" style="color:var(--accent); font-weight:600;">Back up now</button>
+      <button class="link-btn" id="backupLaterBtn">Remind me later</button>
+    </div></div>`;
+}
+
+async function inviteSomeone() {
+  const url = location.href.split("#")[0].split("?")[0];
+  const text = "Try this expense tracker. On iPhone: open the link in Safari (not inside WhatsApp — tap the compass icon / “Open in Safari”), tap Share → Add to Home Screen, then open it from your Home Screen.";
+  try { if (navigator.share) { await navigator.share({ title: state.title || DEFAULT_APP_TITLE, text, url }); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank");
+}
+
+function buildBackupJSON() {
+  return JSON.stringify({ app: "expense-tracker", version: 1, exportedAt: new Date().toISOString(), book: currentBook() });
+}
+
+// Reads and checks a backup file. Throws a friendly message if it isn’t one of ours.
+function parseBackup(text) {
+  let parsed;
+  try { parsed = JSON.parse(text); } catch (e) { throw new Error("That file isn’t a backup from this app."); }
+  const book = parsed && (parsed.book || parsed);
+  if (!book || !Array.isArray(book.sheets) || !book.sheets.every(sh => sh && typeof sh.title === "string" && Array.isArray(sh.rows))) {
+    throw new Error("That file isn’t a backup from this app.");
+  }
+  const copy = JSON.parse(JSON.stringify(book));
+  copy.nextGid = copy.nextGid || (copy.sheets.reduce((m, sh) => Math.max(m, sh.gid || 0), 0) + 1);
+  // The expenses tab can have a different name on the other device — point it at this device’s tab.
+  copy.sheets.forEach(sh => { if (sh.rows[0] && sh.rows[0][0] === "Date" && sh.rows[0][1] === "Category" && sh.title !== tabName()) sh.title = tabName(); });
+  return { book: copy, exportedAt: parsed.exportedAt || null };
+}
+
+function summarizeBook(book) {
+  const by = t => book.sheets.find(sh => sh.title === t);
+  const n = sh => sh ? Math.max(0, sh.rows.length - 1) : 0;
+  const cfg = by(CONFIG_TAB);
+  const titleRow = cfg ? cfg.rows.find(r => r[0] === "title") : null;
+  return { expenses: n(by(tabName())), budgets: n(by(BUDGETS_TAB)), pending: n(by(PENDING_TAB)), title: titleRow ? (titleRow[1] || "") : "" };
+}
+
+// Adds everything from `incoming` that `base` doesn’t already have (nothing is duplicated or overwritten).
+function mergeBooks(base, incoming) {
+  const out = JSON.parse(JSON.stringify(base));
+  out.nextGid = out.nextGid || 1;
+  const keyFor = {};
+  keyFor[tabName()] = r => r[5] || r.join("|");
+  keyFor[BUDGETS_TAB] = r => (r[0] || "") + "|" + (r[1] || "");
+  keyFor[PENDING_TAB] = r => r.join("|");
+  keyFor[BALANCES_TAB] = r => r[0] || "";
+  incoming.sheets.forEach(inc => {
+    let tgt = out.sheets.find(x => x.title === inc.title);
+    if (inc.title === CONFIG_TAB) {
+      if (!tgt) out.sheets.push({ title: inc.title, gid: out.nextGid++, rows: inc.rows });
+      else if (tgt.rows.length <= 1) tgt.rows = inc.rows;   // keep this device’s names/categories if it has its own
+      return;
+    }
+    const kf = keyFor[inc.title];
+    if (!kf) return;
+    if (!tgt) { tgt = { title: inc.title, gid: out.nextGid++, rows: [] }; out.sheets.push(tgt); }
+    if (!tgt.rows.length && inc.rows.length) tgt.rows.push(inc.rows[0]);
+    const have = new Set(tgt.rows.slice(1).map(kf));
+    inc.rows.slice(1).forEach(r => { const k = kf(r); if (!have.has(k)) { tgt.rows.push(r); have.add(k); } });
+  });
+  return out;
+}
+
+async function persistBook(book) {
+  if (state.mode === "cloud") { cloud.book = book; await cloudPush(); }
+  else if (state.mode === "sync") { await syncReplace(book); }
+  else saveLocalBook(book);
+}
+
+// how: "replace" (default) swaps everything; "merge" adds what’s missing.
+async function restoreFromText(text, how) {
+  const { book } = parseBackup(text);
+  const final = how === "merge" ? mergeBooks(currentBook(), book) : book;
+  await persistBook(final);
+  await loadEntries();
+}
+
+function buildCSV() {
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const rows = [["Date", "Category", "Remarks", "Paid by", "Amount"]];
+  [...state.entries].sort((a, b) => (a.date < b.date ? -1 : 1)).forEach(e => rows.push([e.date, e.category, e.note, methodInfo(e.method).label, Number(e.amount).toFixed(2)]));
+  return rows.map(r => r.map(q).join(",")).join("\n");
+}
+
+document.getElementById("backupBtn").addEventListener("click", doBackup);
+document.getElementById("inviteBtn").addEventListener("click", inviteSomeone);
+document.getElementById("csvBtn").addEventListener("click", () => downloadFile("expenses-" + todayStr() + ".csv", buildCSV(), "text/csv"));
+document.getElementById("csvBtn2").addEventListener("click", () => downloadFile("expenses-" + todayStr() + ".csv", buildCSV(), "text/csv"));
+document.getElementById("restoreBtn").addEventListener("click", () => document.getElementById("restoreFile").click());
+document.getElementById("restoreFile").addEventListener("change", async (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  try {
+    const text = await f.text();
+    const { book, exportedAt } = parseBackup(text);
+    const sm = summarizeBook(book);
+    const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+    const when = exportedAt && !isNaN(new Date(exportedAt)) ? " saved " + new Date(exportedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+    const what = "Backup" + when + (sm.title ? " “" + sm.title + "”" : "") + ": " + plural(sm.expenses, "expense") +
+      (sm.budgets ? ", " + plural(sm.budgets, "budget line") : "") + (sm.pending ? ", " + plural(sm.pending, "unpaid bill") : "") + ".";
+    const here = summarizeBook(currentBook());
+    let how = "replace";
+    if (here.expenses > 0 || here.budgets > 0 || here.pending > 0) {
+      how = await uiChoose(what + "\n\nThis device already has " + plural(here.expenses, "expense") + ". What would you like to do?", [
+        { label: "Add to what’s here", value: "merge" },
+        { label: "Replace everything here", value: "replace" },
+      ]);
+      if (how === null) { ev.target.value = ""; return; }
+    } else if (!(await uiConfirm(what + "\n\nRestore it on this device?"))) { ev.target.value = ""; return; }
+    await restoreFromText(text, how);
+    uiAlert(how === "merge" ? "Done — the backup’s data was added to this device." : "Done — your data is restored.");
+  } catch (e) {
+    console.error(e);
+    uiAlert("Couldn’t restore: " + e.message);
+  }
+  ev.target.value = "";
+});
+document.getElementById("useLocalBtn").addEventListener("click", async () => {
+  if (!await uiConfirm("Stop syncing with Google Sheets and use this device only?\n\nYour Google Sheet stays as it is. This device goes back to the data it had saved locally.")) return;
+  state.mode = "local";
+  safeLS.setItem("el_mode", "local");
+  await loadEntries();
+  updateModeUI();
+});
+
+/* ---------- Family Sync (optional): the same data on several devices, through your own Google Sheet ----------
+   A small script in YOUR Google Sheet answers the app. Other devices never sign in to Google — they just hold a code. */
+const sync = { url: "", key: "", book: { sheets: [], nextGid: 1 }, version: 0, queue: [], offline: false, busy: 0, timer: null };
+const SYNC_POLL_MS = window.__SYNC_POLL_MS || 15000;
+let syncView = "home";   // home | setup | join
+let syncShowCode = false;
+
+function syncReadConfig() {
+  sync.url = safeLS.getItem("el_sync_url") || "";
+  sync.key = safeLS.getItem("el_sync_key") || "";
+  try { sync.queue = JSON.parse(safeLS.getItem("el_sync_queue") || "[]"); } catch (e) { sync.queue = []; }
+}
+function syncCacheSave() { try { safeLS.setItem("el_sync_cache", JSON.stringify({ version: sync.version, book: sync.book })); } catch (e) {} }
+function syncCacheLoad() {
+  try {
+    const c = JSON.parse(safeLS.getItem("el_sync_cache") || "null");
+    if (c && c.book && Array.isArray(c.book.sheets)) { sync.book = c.book; sync.version = c.version || 0; return true; }
+  } catch (e) {}
+  return false;
+}
+function syncQueueSave() { try { safeLS.setItem("el_sync_queue", JSON.stringify(sync.queue)); } catch (e) {} }
+function normalizeSyncBook(b) {
+  const sheets = ((b && b.sheets) || []).map(x => ({ title: x.title, gid: x.gid, rows: x.rows || [] }));
+  return { sheets, nextGid: sheets.reduce((m, x) => Math.max(m, x.gid || 0), 0) + 1 };
+}
+function bookHasData(book) { return book.sheets.some(sh => sh.title !== "Sheet1" && sh.rows.length > 1); }
+
+function isNetErr(e) { return !!e && !e.code && (e.name === "AbortError" || e.name === "TypeError" || /failed to fetch|network|load failed|timed out/i.test(e.message || "")); }
+function syncFriendly(e) {
+  if (e && e.code === "bad_key") return new Error("That sync code doesn’t match the script (the key is different). Use the code this app shows you, or copy the script from this app again.");
+  if (e && e.code === "not_json") return e;
+  if (e && e.code === "busy") return new Error("The sync sheet is busy — please try again in a moment.");
+  if (isNetErr(e)) return new Error("Couldn’t reach it. Check your internet connection and try again.");
+  return e instanceof Error ? e : new Error(String(e));
+}
+
+async function scriptCall(payload, timeoutMs) {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctl) ctl.abort(); }, timeoutMs || 30000);
+  try {
+    const res = await fetch(sync.url, { method: "POST", body: JSON.stringify(Object.assign({ key: sync.key }, payload)), signal: ctl ? ctl.signal : undefined, redirect: "follow" });
+    const text = await res.text();
+    let j;
+    try { j = JSON.parse(text); }
+    catch (e) { const er = new Error("That link didn’t answer the way expected. Check the script was deployed as a Web app with access set to “Anyone”, and that you copied the link ending in /exec."); er.code = "not_json"; throw er; }
+    if (j && j.error) { const er = new Error(j.message || j.error); er.code = j.error; throw er; }
+    return j;
+  } finally { clearTimeout(timer); }
+}
+
+// For edits/deletes by row number: tell the script which row we THINK is there, so a change from another device can’t hit the wrong one.
+function buildExpect(book, path, opts) {
+  const out = [];
+  try {
+    if (path === ":batchUpdate") {
+      JSON.parse(opts.body).requests.forEach(r => {
+        if (r.deleteDimension) {
+          const g = r.deleteDimension.range;
+          const sh = book.sheets.find(x => x.gid === g.sheetId);
+          out.push({ sheetId: g.sheetId, index: g.startIndex, row: sh ? (sh.rows[g.startIndex] || null) : null });
+        }
+      });
+    } else if ((opts.method || "").toUpperCase() === "PUT" && !opts.replace) {
+      const m = path.match(/^\/values\/([^?]+?)(\?.*)?$/);
+      if (m) {
+        const range = decodeURIComponent(m[1]), bang = range.lastIndexOf("!");
+        const title = range.slice(0, bang), start = parseInt((range.slice(bang + 1).match(/\d+/) || ["1"])[0], 10) - 1;
+        const sh = book.sheets.find(x => x.title === title);
+        if (sh && start >= 1) out.push({ title, index: start, row: sh.rows[start] || null });
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+
+async function syncSheetsFetch(path, opts) {
+  opts = opts || {};
+  const method = (opts.method || "GET").toUpperCase();
+  if (method === "GET") return bookApply(sync.book, path, opts).result;      // reads come from the copy on this device
+  const addsSheet = path === ":batchUpdate" && /addSheet/.test(opts.body || "");
+  const appendOnly = /:append/.test(path);
+  sync.busy++;
+  try {
+    const r = await scriptCall({ action: "op", path, method, body: opts.body || null, expect: buildExpect(sync.book, path, opts), replace: !!opts.replace });
+    // Only treat our copy as up to date if nobody else changed the sheet in between; otherwise the next check downloads their changes.
+    if (r.version === sync.version + 1) sync.version = r.version;
+    sync.offline = false;
+    if (addsSheet) { await syncPull(); return r.result; }
+    if (opts.replace && method === "PUT") {
+      const m = path.match(/^\/values\/([^?]+?)(\?.*)?$/);
+      const range = decodeURIComponent(m[1]);
+      const sh = sync.book.sheets.find(x => x.title === range.slice(0, range.lastIndexOf("!")));
+      if (sh) sh.rows = JSON.parse(opts.body).values;
+    } else bookApply(sync.book, path, opts);                                  // show the change straight away
+    syncCacheSave();
+    if (!appendOnly) { try { await syncPull(); } catch (e) {} }               // edits/deletes: re-read so row numbers are exact
+    return r.result;
+  } catch (e) {
+    if (e && e.code === "conflict") {
+      try { await syncPull(); syncRefreshUI(); } catch (x) {}   // redraw straight away so the stale item disappears
+      throw new Error("That item was changed on another device — I’ve refreshed. Please try again.");
+    }
+    if (isNetErr(e) && appendOnly) {            // new expenses are never lost: keep them and send later
+      sync.queue.push({ path, method, body: opts.body || null });
+      syncQueueSave();
+      bookApply(sync.book, path, opts);
+      syncCacheSave();
+      sync.offline = true;
+      updateModeUI();
+      return {};
+    }
+    if (isNetErr(e)) { sync.offline = true; updateModeUI(); throw new Error("You’re offline. This change needs a connection — your other entries are safe."); }
+    throw syncFriendly(e);
+  } finally { sync.busy--; }
+}
+
+async function syncPull() {
+  const r = await scriptCall({ action: "pull" }, 45000);
+  sync.book = normalizeSyncBook(r.book);
+  sync.version = r.version;
+  sync.offline = false;
+  syncCacheSave();
+}
+
+async function syncFlush() {
+  while (sync.queue.length) {
+    const q = sync.queue[0];
+    try { await scriptCall({ action: "op", path: q.path, method: q.method, body: q.body, expect: [] }); }
+    catch (e) { if (isNetErr(e) || (e && e.code === "busy")) throw e; console.error("Dropped an unsendable change", e); }
+    sync.queue.shift();
+    syncQueueSave();
+  }
+}
+
+async function syncReplace(book) {
+  sync.busy++;
+  try {
+    const r = await scriptCall({ action: "replace", book }, 60000);
+    sync.version = r.version;
+    await syncPull();
+  } catch (e) { throw syncFriendly(e); }
+  finally { sync.busy--; }
+}
+
+function syncRefreshUI() { cloudRefreshUI(); }
+
+async function syncPoll(force) {
+  if (state.mode !== "sync" || sync.busy) return;
+  if (!force && document.visibilityState === "hidden") return;
+  sync.busy++;
+  try {
+    if (sync.queue.length) await syncFlush();
+    const v = await scriptCall({ action: "version" }, 20000);
+    const wasOffline = sync.offline;
+    sync.offline = false;
+    if (v.version !== sync.version || wasOffline) {
+      if (state.editingRow !== null) return;   // never move rows under someone who is editing one
+      await syncPull();
+      syncRefreshUI();
+    }
+    updateModeUI();
+  } catch (e) {
+    if (isNetErr(e)) { sync.offline = true; updateModeUI(); } else console.error(e);
+  } finally { sync.busy--; }
+}
+
+function syncStartTimers() { if (!sync.timer) sync.timer = setInterval(() => syncPoll(false), SYNC_POLL_MS); }
+function syncStopTimers() { if (sync.timer) { clearInterval(sync.timer); sync.timer = null; } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncPoll(true); });
+window.addEventListener("online", () => syncPoll(true));
+
+function syncInit() {
+  syncReadConfig();
+  syncCacheLoad();
+  startupLoad = loadEntries();   // from the copy on this device: instant, and works offline
+  syncStartTimers();
+  syncPoll(true);
+}
+
+function newSyncKey() {
+  const a = new Uint8Array(18);
+  if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a); else for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+  return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function syncDraftKey() { let k = safeLS.getItem("el_sync_key_draft"); if (!k) { k = newSyncKey(); safeLS.setItem("el_sync_key_draft", k); } return k; }
+function syncScriptFor(key) { return SYNC_SCRIPT_TEXT.replace("__KEY__", key); }
+function b64url(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function makeSyncCode() { return "EXPSYNC1." + b64url(JSON.stringify({ u: sync.url, k: sync.key })); }
+function parseSyncCode(text) {
+  const m = String(text || "").match(/EXPSYNC1\.([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error("That doesn’t look like a sync code. It starts with EXPSYNC1.");
+  let b = m[1].replace(/-/g, "+").replace(/_/g, "/");
+  while (b.length % 4) b += "=";
+  let o;
+  try { o = JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (e) { throw new Error("That sync code looks damaged — copy it again in full."); }
+  if (!o || !o.u || !o.k) throw new Error("That sync code looks damaged — copy it again in full.");
+  return o;
+}
+async function copyText(text) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+  try { const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed; opacity:0;"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
+}
+
+// Connects this device. Returns true when it is now syncing.
+async function syncConnect(url, key) {
+  url = String(url || "").trim(); key = String(key || "").trim();
+  if (!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\s\/]+\/exec/.test(url)) throw new Error("That doesn’t look like a Web app link. It should start with https://script.google.com/macros/s/ and end with /exec");
+  if (!key) throw new Error("The sync key is missing.");
+  const prev = { url: sync.url, key: sync.key };
+  sync.url = url; sync.key = key;
+  let remote;
+  try { remote = normalizeSyncBook((await scriptCall({ action: "pull" }, 45000)).book); }
+  catch (e) { sync.url = prev.url; sync.key = prev.key; throw syncFriendly(e); }
+  const remoteHas = bookHasData(remote), hasLocal = localHasUserData();
+  let plan = "use";
+  try {
+    if (hasLocal && !remoteHas) {
+      plan = (await uiConfirm("Upload the expenses on this device to your sync sheet?\n\nOK = upload them, so every device shares them\nCancel = start with an empty sync sheet (they stay on this device)")) ? "upload" : "use";
+    } else if (hasLocal && remoteHas) {
+      plan = await uiChoose("This device already has expenses, and the sync sheet has data too. What should happen?", [
+        { label: "Add this device’s expenses to the sync sheet", value: "merge" },
+        { label: "Use the sync sheet only", value: "use" },
+      ]);
+      if (plan === null) { sync.url = prev.url; sync.key = prev.key; return false; }
+    }
+    if (plan === "upload") await scriptCall({ action: "replace", book: loadLocalBook() }, 60000);
+    else if (plan === "merge") await scriptCall({ action: "replace", book: mergeBooks(remote, loadLocalBook()) }, 60000);
+  } catch (e) { sync.url = prev.url; sync.key = prev.key; throw syncFriendly(e); }
+  const firstTime = !safeLS.getItem("el_onboarded");
+  safeLS.setItem("el_sync_url", url); safeLS.setItem("el_sync_key", key); safeLS.setItem("el_mode", "sync");
+  safeLS.removeItem("el_sync_key_draft"); safeLS.setItem("el_onboarded", "1");
+  state.mode = "sync";
+  syncShowCode = false; syncView = "home";
+  await syncPull();
+  await loadEntries();
+  syncStartTimers();
+  if (firstTime && state.page === "customize") { state.page = "add"; render(); }
+  updateModeUI();
+  return true;
+}
+
+async function syncStop() {
+  const keep = JSON.parse(JSON.stringify(sync.book));
+  if (localHasUserData()) safeLS.setItem("el_local_book_archive", safeLS.getItem("el_local_book") || "");
+  saveLocalBook(keep);   // this device keeps the latest copy
+  ["el_sync_url", "el_sync_key", "el_sync_cache", "el_sync_queue"].forEach(k => safeLS.removeItem(k));
+  safeLS.setItem("el_mode", "local");
+  state.mode = "local";
+  syncStopTimers(); sync.queue = []; sync.offline = false; sync.url = ""; sync.key = "";
+  await loadEntries();
+  updateModeUI();
+  renderSyncPanel();
+}
+
+function renderSyncPanel() {
+  const el = document.getElementById("syncPanel");
+  if (!el || !SCRIPT_SYNC_ENABLED) return;
+  const sec = "background:var(--input-bg); color:var(--text-strong); border:1px solid var(--input-border);";
+  let html = "";
+  if (state.mode === "sync") {
+    const w = sync.queue.length;
+    html = `<div class="card">
+      <div class="section-head" style="color:var(--accent);">Family Sync is on</div>
+      <div style="font-size:13px; line-height:1.55; margin-bottom:10px;">Your expenses are shared through your Google Sheet, so every connected device shows the same data within seconds.
+        <b>${sync.offline ? "Offline — " + (w ? w + " change" + (w === 1 ? "" : "s") + " waiting to send." : "will catch up when you’re back online.") : "Up to date."}</b></div>
+      <div style="display:flex; gap:16px; flex-wrap:wrap;">
+        <button class="link-btn" id="syncNowBtn" style="color:var(--accent);">Sync now</button>
+        <button class="link-btn" id="syncCodeBtn" style="color:var(--accent);">Add another device</button>
+        <button class="link-btn" id="syncStopBtn" style="color:var(--text-secondary);">Stop syncing on this device</button>
+      </div>
+      ${syncShowCode ? `<div style="margin-top:12px;">
+        <div style="font-size:13px; line-height:1.5; margin-bottom:6px;">On the other device: open the app link, add it to the Home Screen, open it, then <b>Settings → I have a code</b> (or tap <b>Join with a code</b> on the first screen) and paste this. Keep it private — anyone with it can see and change your expenses.</div>
+        <textarea id="syncCodeBox" class="input mono" readonly rows="3" style="font-size:12px;">${makeSyncCode()}</textarea>
+        <div style="display:flex; gap:16px; margin-top:6px;"><button class="link-btn" id="syncCopyCode" style="color:var(--accent);">Copy code</button><button class="link-btn" id="syncShareCode" style="color:var(--accent);">Share…</button></div>
+      </div>` : ""}
+      <div class="err" id="syncErr"></div>
+    </div>`;
+  } else if (syncView === "setup") {
+    const script = syncScriptFor(syncDraftKey());
+    html = `<div class="card">
+      <div class="section-head">Set up Family Sync <span style="font-weight:400; text-transform:none; letter-spacing:0;">(about 5 minutes, once)</span></div>
+      <div style="font-size:13px; color:var(--text-secondary); line-height:1.5; margin-bottom:10px;">Easiest on a computer, but a phone works too. Afterwards every other device only needs a code.</div>
+      <ol class="sync-steps">
+        <li>Open a <a href="https://sheets.new" target="_blank" rel="noopener" style="color:var(--accent);">new Google Sheet</a> (any name).</li>
+        <li>In that sheet choose <b>Extensions → Apps Script</b>.</li>
+        <li>Delete whatever is in the editor, tap <b>Copy script</b> below, paste it in, and press <b>Save</b>.</li>
+        <li>Press <b>Deploy → New deployment</b>. Next to “Select type” choose <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b>. Google asks you to <b>Authorize access</b> — choose your account; if it warns the app isn’t verified, tap <b>Advanced → Go to … (unsafe) → Allow</b> (it’s your own script).</li>
+        <li>Copy the <b>Web app URL</b> it shows and paste it here:</li>
+      </ol>
+      <textarea id="syncScriptBox" class="input mono" readonly rows="4" style="font-size:11px; margin-bottom:6px;">${script.replace(/</g, "&lt;")}</textarea>
+      <div style="margin-bottom:10px;"><button class="link-btn" id="syncCopyScript" style="color:var(--accent);">Copy script</button></div>
+      <input class="input" id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="margin-bottom:10px;" />
+      <div style="display:flex; gap:12px; align-items:center;"><button class="btn-primary" id="syncConnectBtn" style="width:auto; padding:9px 16px;">Connect</button><button class="link-btn" id="syncBackBtn">Back</button></div>
+      <div class="err" id="syncErr"></div>
+    </div>`;
+  } else if (syncView === "join") {
+    html = `<div class="card">
+      <div class="section-head">Join with a code</div>
+      <div style="font-size:13px; line-height:1.5; margin-bottom:10px;">Paste the code from your other device (Settings → Family Sync → Add another device).</div>
+      <textarea id="syncJoinBox" class="input mono" rows="3" placeholder="EXPSYNC1.…" style="font-size:12px; margin-bottom:10px;"></textarea>
+      <div style="display:flex; gap:12px; align-items:center;"><button class="btn-primary" id="syncJoinGo" style="width:auto; padding:9px 16px;">Connect</button><button class="link-btn" id="syncBackBtn">Back</button></div>
+      <div class="err" id="syncErr"></div>
+    </div>`;
+  } else {
+    html = `<div class="card">
+      <div class="section-head">Use on more than one device</div>
+      <div style="font-size:13px; line-height:1.55; margin-bottom:12px;"><b>Family Sync</b> keeps the same expenses on your phone, iPad and anyone you invite — add one on a device and it appears on the others within seconds. It uses a Google Sheet that you own; the other devices don’t need to sign in to Google.</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" id="syncSetupBtn" style="width:auto; padding:9px 16px;">Set up sync</button>
+        <button class="btn-primary" id="syncJoinBtn" style="width:auto; padding:9px 16px; ${sec}">I have a code</button>
+      </div>
+    </div>`;
+  }
+  el.innerHTML = html;
+  const $ = id => document.getElementById(id);
+  const showErr = m => { const e = $("syncErr"); if (e) e.textContent = m || ""; };
+  const on = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", fn); };
+  const run = async (btnId, label, fn) => {
+    const b = $(btnId); const old = b.textContent; b.disabled = true; b.textContent = label; showErr("");
+    try { await fn(); } catch (e) { showErr((e && e.message) || "Something went wrong."); if ($(btnId)) { $(btnId).disabled = false; $(btnId).textContent = old; } }
+  };
+  on("syncSetupBtn", () => { syncView = "setup"; renderSyncPanel(); });
+  on("syncJoinBtn", () => { syncView = "join"; renderSyncPanel(); });
+  on("syncBackBtn", () => { syncView = "home"; renderSyncPanel(); });
+  on("syncCopyScript", async () => { const ok = await copyText(syncScriptFor(syncDraftKey())); const b = $("syncCopyScript"); if (b) { b.textContent = ok ? "Copied ✓" : "Select the text above and copy it"; setTimeout(() => { if ($("syncCopyScript")) $("syncCopyScript").textContent = "Copy script"; }, 2500); } });
+  on("syncConnectBtn", () => run("syncConnectBtn", "Connecting…", async () => { await syncConnect($("syncUrlInput").value, syncDraftKey()); renderSyncPanel(); }));
+  on("syncJoinGo", () => run("syncJoinGo", "Connecting…", async () => { const o = parseSyncCode($("syncJoinBox").value); await syncConnect(o.u, o.k); renderSyncPanel(); }));
+  on("syncNowBtn", async () => { try { await syncPull(); syncRefreshUI(); } catch (e) { showErr((syncFriendly(e) || e).message); } updateModeUI(); });
+  on("syncCodeBtn", () => { syncShowCode = !syncShowCode; renderSyncPanel(); });
+  on("syncCopyCode", async () => { const ok = await copyText(makeSyncCode()); const b = $("syncCopyCode"); if (b) { b.textContent = ok ? "Copied ✓" : "Select and copy the code above"; } });
+  on("syncShareCode", async () => {
+    const code = makeSyncCode(), url = location.href.split("#")[0].split("?")[0];
+    const text = "Join my expense tracker.\n1) Open " + url + " in Safari and tap Share → Add to Home Screen.\n2) Open it, tap “Join with a code” and paste this code:\n\n" + code;
+    try { if (navigator.share) { await navigator.share({ title: "Join my expense tracker", text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  });
+  on("syncStopBtn", async () => { if (await uiConfirm("Stop syncing on this device?\n\nThis device keeps its own copy of everything as it is now. Your Google Sheet and your other devices aren’t changed.")) await syncStop(); });
+}
+
+/* ---------- Init ---------- */
+document.querySelectorAll(".tab-btn").forEach(b => {
+  b.addEventListener("click", () => { state.page = b.dataset.page; render(); });
+});
+
+function applyTheme(themeName) {
+  document.documentElement.setAttribute("data-theme", themeName);
+  safeLS.setItem("el_theme", themeName);
+  document.querySelectorAll(".theme-swatch").forEach(b => b.classList.toggle("active", b.dataset.theme === themeName));
+}
+
+document.querySelectorAll(".theme-swatch").forEach(b => {
+  b.addEventListener("click", () => applyTheme(b.dataset.theme));
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (!SYNC_ENABLED) {
+    document.documentElement.classList.add("no-sync");
+    document.getElementById("settingsHeading").textContent = "Backup";
+  }
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(safeLS.getItem("el_theme") || (prefersDark ? "midnight" : "terracotta"));
+  applyDownloadUi();
+  if (!/^https?:$/.test(location.protocol) || IS_ARTIFACT || NATIVE) document.getElementById("inviteRow").style.display = "none";
+  if (NATIVE) { const hh = document.getElementById("homeHint"); if (hh) hh.style.display = "none"; }
+  if (IS_ARTIFACT) initHostedHelpers();
+  applyTitle(safeLS.getItem("el_title") || DEFAULT_APP_TITLE);
+  const { clientId, sheetId } = getSettings();
+  document.getElementById("clientIdInput").value = clientId;
+  document.getElementById("sheetIdInput").value = sheetId;
+  document.getElementById("tabNameInput").value = tabName();
+  if (state.mode === "google" && clientId && sheetId) setStatus("Connecting…");
+  if (!safeLS.getItem("el_onboarded")) state.page = "customize";
+  updateModeUI();
+  state.loading = false;
+  render();
+  if (state.mode === "sync") syncInit();
+  else startupLoad = state.mode === "local" ? loadEntries() : Promise.resolve(); // no login needed — start straight away
+  renderSyncPanel();
+  if (SCRIPT_SYNC_ENABLED) { const mh = document.getElementById("moveHint"); if (mh) mh.insertAdjacentHTML("beforeend", " To use two devices <b>at the same time</b>, set up <b>Family Sync</b> below instead."); }
+  if (CLOUD_ENABLED) initCloud();
+  // Wait for GIS script to load before initializing token client (only when Google sync exists)
+  const waitForGis = SYNC_ENABLED ? setInterval(() => {
+    if (window.google && google.accounts) {
+      clearInterval(waitForGis);
+      initAuth();
+    }
+  }, 200) : null;
+});
+</script>
+<script>
+/* ---------- App install, offline & storage hardening ---------- */
+(function () {
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  // 1. Ask the browser to keep this app's saved data (it won't be cleared when the phone is low on space)
+  window.addEventListener("load", function () {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  });
+
+  // 2. Offline support (only possible on https or localhost)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").then(function (reg) {
+        function offer(worker) {
+          if (document.getElementById("updateBar")) return;
+          var bar = document.createElement("div");
+          bar.id = "updateBar";
+          bar.style.cssText = "position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); z-index:900; background:var(--card); color:var(--text-body); border:1px solid var(--accent); border-radius:12px; padding:10px 14px; display:flex; align-items:center; gap:12px; font-size:13px; box-shadow:0 6px 24px rgba(0,0,0,0.25);";
+          bar.innerHTML = '<span style="flex:1;">A new version is ready.</span>';
+          var b = document.createElement("button");
+          b.className = "btn-primary"; b.style.cssText = "width:auto; padding:7px 14px; font-size:13px;"; b.textContent = "Refresh";
+          b.onclick = function () { worker.postMessage("SKIP_WAITING"); };
+          bar.appendChild(b); document.body.appendChild(bar);
+        }
+        if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+        reg.addEventListener("updatefound", function () {
+          var w = reg.installing; if (!w) return;
+          w.addEventListener("statechange", function () { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
+        });
+      }).catch(function () {});
+      var reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () { if (reloading) return; reloading = true; location.reload(); });
+    });
+  }
+
+  // 3. "Install app" button (Android / Chrome / Edge / desktop)
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    var btn = document.getElementById("installBtn");
+    if (standalone || !btn) return;
+    btn.style.display = ""; btn.textContent = "Install app";
+    btn.onclick = function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function () { deferred = null; btn.style.display = "none"; });
+    };
+  });
+  window.addEventListener("appinstalled", function () { var b = document.getElementById("installBtn"); if (b) b.style.display = "none"; });
+
+  // 4. iPhone / iPad have no install button, and an app added to the Home Screen starts with its OWN empty storage.
+  //    So the first screen asks people to install BEFORE entering anything.
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS && !standalone && !ls("el_ios_skip")) {
+    var showGate = function () {
+      if (document.getElementById("iosGate")) return;
+      var g = document.createElement("div");
+      g.id = "iosGate";
+      g.style.cssText = "position:fixed; top:0; right:0; bottom:0; left:0; z-index:1100; background:var(--bg); color:var(--text-body); overflow:auto; padding:calc(28px + env(safe-area-inset-top, 0px)) 20px calc(28px + env(safe-area-inset-bottom, 0px));";
+      var step = function (n, html) { return '<li style="display:flex; gap:12px; margin-bottom:16px; align-items:flex-start;"><span style="flex:0 0 28px; height:28px; border-radius:50%; background:var(--accent); color:var(--btn-text); font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:center;">' + n + '</span><span style="font-size:15px; line-height:1.5; padding-top:3px;">' + html + '</span></li>'; };
+      g.innerHTML = '<div style="max-width:420px; margin:0 auto;">' +
+        '<div style="text-align:center; margin-bottom:16px;"><img src="icon-192.png" width="84" height="84" alt="" style="border-radius:20px;"></div>' +
+        '<h2 class="ledger-font" style="font-size:25px; color:var(--accent); text-align:center; margin:0 0 6px;">Install on your iPhone</h2>' +
+        '<p style="text-align:center; color:var(--text-secondary); font-size:14px; line-height:1.5; margin:0 0 22px;">Takes 20 seconds. Do this <b>before</b> adding anything, so your expenses are kept safely.</p>' +
+        '<ol style="list-style:none; padding:0; margin:0 0 6px;">' +
+          step(1, 'Open this page in <b>Safari</b>. Came from WhatsApp? Tap the compass icon (<b>Open in Safari</b>) first.') +
+          step(2, 'Tap the <b>Share</b> button — the square with an arrow ⎋ (bottom of Safari; top right in Chrome).') +
+          step(3, 'Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.') +
+          step(4, 'Open <b>Expenses</b> from your Home Screen. That’s your app.') +
+        '</ol>' +
+        '<div style="background:var(--card); border:1px solid var(--card-border); border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.5; margin:18px 0 20px;"><b>Why?</b> The Home Screen app keeps its own data, separate from the browser. Anything you type in the browser first won’t carry over.</div>' +
+        '<div style="text-align:center;"><button id="iosSkip" class="link-btn" style="color:var(--text-secondary); font-size:13px; line-height:1.5;">Continue in the browser instead<br>(not recommended — iPhone can clear browser data after about a week)</button></div>' +
+        '</div>';
+      g.querySelector("#iosSkip").onclick = function () { ls("el_ios_skip", "1"); g.remove(); };
+      document.body.appendChild(g);
+    };
+    if (document.readyState === "complete") showGate(); else window.addEventListener("load", showGate);
+  }
+
+  // 5. Browser chrome colour follows the chosen theme
+  function syncTheme() {
+    var m = document.querySelector('meta[name="theme-color"]');
+    var c = window.getComputedStyle(document.body).backgroundColor;
+    if (m && c) m.setAttribute("content", c);
+  }
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  window.addEventListener("load", syncTheme);
+})();
+</script>
+</body>
+</html>
